@@ -1,3 +1,8 @@
+## [2.0.3] - May 22, 2024
+
+- Fix bar rendered outside the sizedBox (#72)
+- Remove internal textScaleFactor
+
 ## [2.0.2] - February 29, 2023
 
 - Improve accessibility support for gesture-based adjustments (@orz12) (#66)
