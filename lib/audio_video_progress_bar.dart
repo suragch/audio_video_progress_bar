@@ -2,63 +2,14 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/widgets.dart';
 
-/// This is where the current time and total time labels should appear in
-/// relation to the progress bar.
-enum TimeLabelLocation {
-  ///  The time is displayed above the progress bar.
-  ///
-  ///  | 01:23              05:00 |
-  ///  | -------O---------------- |
-  above,
+import 'src/progress_bar_theme.dart';
+import 'src/progress_bar_types.dart';
 
-  ///  The time is displayed below the progress bar.
-  ///
-  ///  | -------O---------------- |
-  ///  | 01:23              05:00 |
-  below,
-
-  ///  The time is displayed on the sides of the progress bar.
-  ///
-  ///  | 01:23 -------O---------------- 05:00 |
-  sides,
-
-  ///  The time is not displayed.
-  ///
-  ///  | -------O---------------- |
-  none,
-}
-
-/// The time label on the right hand side can be shown as the [totalTime] or as
-/// the [remainingTime]. If the choice is [remainingTime] then this will be
-/// shown as a negative number.
-///
-///
-enum TimeLabelType {
-  /// The time label on the right shows the total time.
-  ///
-  /// | -------O---------------- |
-  /// | 01:23              05:00 |
-  totalTime,
-
-  /// The time label on the right shows the remaining time as a
-  /// negative number.
-  ///
-  /// | -------O---------------- |
-  /// | 01:23             -03:37 |
-  remainingTime,
-}
-
-/// The shape of the progress bar at the left and right ends.
-enum BarCapShape {
-  /// The left and right ends of the bar are round.
-  round,
-
-  /// The left and right ends of the bar are square.
-  square,
-}
+export 'src/progress_bar_theme.dart';
+export 'src/progress_bar_types.dart';
 
 /// A progress bar widget to show or set the location of the currently
 /// playing audio or video content.
@@ -82,20 +33,20 @@ class ProgressBar extends LeafRenderObjectWidget {
     this.onDragStart,
     this.onDragUpdate,
     this.onDragEnd,
-    this.barHeight = 5.0,
+    this.barHeight,
     this.baseBarColor,
     this.progressBarColor,
     this.bufferedBarColor,
-    this.barCapShape = BarCapShape.round,
-    this.thumbRadius = 10.0,
+    this.barCapShape,
+    this.thumbRadius,
     this.thumbColor,
     this.thumbGlowColor,
-    this.thumbGlowRadius = 30.0,
-    this.thumbCanPaintOutsideBar = true,
+    this.thumbGlowRadius,
+    this.thumbCanPaintOutsideBar,
     this.timeLabelLocation,
     this.timeLabelType,
     this.timeLabelTextStyle,
-    this.timeLabelPadding = 0.0,
+    this.timeLabelPadding,
   });
 
   /// The elapsed playing time of the media.
@@ -167,58 +118,67 @@ class ProgressBar extends LeafRenderObjectWidget {
   final VoidCallback? onDragEnd;
 
   /// The vertical thickness of the progress bar.
-  final double barHeight;
+  ///
+  /// Defaults to [ProgressBarThemeData.barHeight] or `5.0`.
+  final double? barHeight;
 
   /// The color of the progress bar before playback has started.
   ///
-  /// By default it is a transparent version of your theme's primary color.
+  /// Defaults to [ProgressBarThemeData.baseBarColor] or [progressBarColor] with
+  /// an opacity of `0.24`.
   final Color? baseBarColor;
 
   /// The color of the progress bar to the left of the current playing
   /// [progress].
   ///
-  /// By default it is your theme's primary color.
+  /// Defaults to [ProgressBarThemeData.progressBarColor],
+  /// `DefaultSelectionStyle.of(context).cursorColor`, or `Color(0xFF2196F3)`.
   final Color? progressBarColor;
 
   /// The color of the progress bar between the [progress] location and the
   /// [buffered] location.
   ///
-  /// By default it is a transparent version of your theme's primary color,
-  /// a shade darker than [baseBarColor].
+  /// Defaults to [ProgressBarThemeData.bufferedBarColor] or [progressBarColor]
+  /// with an opacity of `0.24`.
   final Color? bufferedBarColor;
 
   /// The shape of the bar at the left and right ends.
   ///
   /// This affects the base bar for the total time, the current progress bar,
-  /// and the buffered progress bar. The default is [BarCapShape.round].
-  final BarCapShape barCapShape;
+  /// and the buffered progress bar. Defaults to
+  /// [ProgressBarThemeData.barCapShape] or [BarCapShape.round].
+  final BarCapShape? barCapShape;
 
   /// The radius of the circle for the moveable progress bar thumb.
-  final double thumbRadius;
+  ///
+  /// Defaults to [ProgressBarThemeData.thumbRadius] or `10.0`.
+  final double? thumbRadius;
 
   /// The color of the circle for the moveable progress bar thumb.
   ///
-  /// By default it is your theme's primary color.
+  /// Defaults to [ProgressBarThemeData.thumbColor] or [progressBarColor].
   final Color? thumbColor;
 
   /// The color of the pressed-down effect of the moveable progress bar thumb.
   ///
-  /// By default it is [thumbColor] with an alpha value of 80.
+  /// Defaults to [ProgressBarThemeData.thumbGlowColor] or [thumbColor] with an
+  /// opacity of `80 / 255`.
   final Color? thumbGlowColor;
 
   /// The radius of the circle for the pressed-down effect of the moveable
   /// progress bar thumb.
   ///
-  /// By default it is 30.
-  final double thumbGlowRadius;
+  /// Defaults to [ProgressBarThemeData.thumbGlowRadius] or `30.0`.
+  final double? thumbGlowRadius;
 
   /// Whether the thumb radius will before the start of the bar when at the
   /// beginning or after the end of the bar when at the end.
   ///
-  /// The default is `true` and this means that the thumb will be painted
-  /// outside of the bounds of the widget if there are no side labels. You can
-  /// wrap [ProgressBar] with a `Padding` widget if your layout needs to leave
-  /// some extra room for the thumb.
+  /// Defaults to [ProgressBarThemeData.thumbCanPaintOutsideBar] or `true`,
+  /// which means that the thumb will be painted outside of the bounds of the
+  /// widget if there are no side labels. You can wrap [ProgressBar] with a
+  /// `Padding` widget if your layout needs to leave some extra room for the
+  /// thumb.
   ///
   /// When set to `false` the thumb will be clamped within the width of the
   /// bar. This is nice for aligning the thumb with vertical labels at the start
@@ -227,37 +187,108 @@ class ProgressBar extends LeafRenderObjectWidget {
   /// size of the thumb and the length of the song, this usually only lasts
   /// a few seconds. The progress label still indicates that playback
   /// is happening during this time, though.
-  final bool thumbCanPaintOutsideBar;
+  final bool? thumbCanPaintOutsideBar;
 
   /// The location for the [progress] and [total] duration text labels.
   ///
-  /// By default the labels appear under the progress bar but you can also
-  /// put them above, on the sides, or remove them altogether.
+  /// Defaults to [ProgressBarThemeData.timeLabelLocation] or
+  /// [TimeLabelLocation.below].
   final TimeLabelLocation? timeLabelLocation;
 
   /// What to display for the time label on the right
   ///
   /// The right time label can show the total time or the remaining time as a
-  /// negative number. The default is [TimeLabelType.totalTime].
+  /// negative number. Defaults to [ProgressBarThemeData.timeLabelType] or
+  /// [TimeLabelType.totalTime].
   final TimeLabelType? timeLabelType;
 
   /// The [TextStyle] used by the time labels.
   ///
-  /// By default it is [TextTheme.bodyLarge].
+  /// Merged onto `DefaultTextStyle.of(context).style` (and
+  /// [ProgressBarThemeData.timeLabelTextStyle], if provided) when `inherit` is
+  /// `true`, and respects `MediaQuery.boldTextOf(context)`.
   final TextStyle? timeLabelTextStyle;
 
   /// The extra space between the time labels and the progress bar.
   ///
-  /// The default is 0.0. A positive number will move the labels further from
-  /// the progress bar and a negative number will move them closer.
-  final double timeLabelPadding;
+  /// Defaults to [ProgressBarThemeData.timeLabelPadding] or `0.0`. A positive
+  /// number will move the labels further from the progress bar and a negative
+  /// number will move them closer.
+  final double? timeLabelPadding;
+
+  static const Color _defaultPrimaryColor = Color(0xFF2196F3);
+
+  _ResolvedProgressBarConfig _resolveConfig(BuildContext context) {
+    final theme = ProgressBarTheme.maybeOf(context);
+    final resolvedProgressBarColor = progressBarColor ??
+        theme?.progressBarColor ??
+        DefaultSelectionStyle.of(context).cursorColor ??
+        _defaultPrimaryColor;
+    final resolvedThumbColor =
+        thumbColor ?? theme?.thumbColor ?? resolvedProgressBarColor;
+    final resolvedTimeLabelLocation = timeLabelLocation ??
+        theme?.timeLabelLocation ??
+        TimeLabelLocation.below;
+    final resolvedTimeLabelTextStyle =
+        resolvedTimeLabelLocation == TimeLabelLocation.none
+            ? const TextStyle()
+            : _resolveTimeLabelTextStyle(context, theme?.timeLabelTextStyle);
+    final resolvedTextScaler =
+        resolvedTimeLabelLocation == TimeLabelLocation.none
+            ? TextScaler.noScaling
+            : MediaQuery.textScalerOf(context);
+    return _ResolvedProgressBarConfig(
+      barHeight: barHeight ?? theme?.barHeight ?? 5.0,
+      baseBarColor: baseBarColor ??
+          theme?.baseBarColor ??
+          resolvedProgressBarColor.withValues(alpha: 0.24),
+      progressBarColor: resolvedProgressBarColor,
+      bufferedBarColor: bufferedBarColor ??
+          theme?.bufferedBarColor ??
+          resolvedProgressBarColor.withValues(alpha: 0.24),
+      barCapShape: barCapShape ?? theme?.barCapShape ?? BarCapShape.round,
+      thumbRadius: thumbRadius ?? theme?.thumbRadius ?? 10.0,
+      thumbColor: resolvedThumbColor,
+      thumbGlowColor: thumbGlowColor ??
+          theme?.thumbGlowColor ??
+          resolvedThumbColor.withValues(alpha: 80 / 255),
+      thumbGlowRadius: thumbGlowRadius ?? theme?.thumbGlowRadius ?? 30.0,
+      thumbCanPaintOutsideBar:
+          thumbCanPaintOutsideBar ?? theme?.thumbCanPaintOutsideBar ?? true,
+      timeLabelLocation: resolvedTimeLabelLocation,
+      timeLabelType:
+          timeLabelType ?? theme?.timeLabelType ?? TimeLabelType.totalTime,
+      timeLabelTextStyle: resolvedTimeLabelTextStyle,
+      timeLabelPadding: timeLabelPadding ?? theme?.timeLabelPadding ?? 0.0,
+      textScaler: resolvedTextScaler,
+    );
+  }
+
+  TextStyle _resolveTimeLabelTextStyle(
+    BuildContext context,
+    TextStyle? themeStyle,
+  ) {
+    TextStyle effectiveStyle = DefaultTextStyle.of(context).style;
+    if (themeStyle != null) {
+      effectiveStyle =
+          themeStyle.inherit ? effectiveStyle.merge(themeStyle) : themeStyle;
+    }
+    if (timeLabelTextStyle != null) {
+      effectiveStyle = timeLabelTextStyle!.inherit
+          ? effectiveStyle.merge(timeLabelTextStyle)
+          : timeLabelTextStyle!;
+    }
+    if (MediaQuery.boldTextOf(context)) {
+      effectiveStyle = effectiveStyle.merge(
+        const TextStyle(fontWeight: FontWeight.bold),
+      );
+    }
+    return effectiveStyle;
+  }
 
   @override
   RenderObject createRenderObject(BuildContext context) {
-    final theme = Theme.of(context);
-    final primaryColor = theme.colorScheme.primary;
-    final textStyle = timeLabelTextStyle ?? theme.textTheme.bodyLarge;
-    final textScaler = MediaQuery.textScalerOf(context);
+    final config = _resolveConfig(context);
     return _RenderProgressBar(
       progress: progress,
       total: total,
@@ -266,31 +297,27 @@ class ProgressBar extends LeafRenderObjectWidget {
       onDragStart: onDragStart,
       onDragUpdate: onDragUpdate,
       onDragEnd: onDragEnd,
-      barHeight: barHeight,
-      baseBarColor: baseBarColor ?? primaryColor.withOpacity(0.24),
-      progressBarColor: progressBarColor ?? primaryColor,
-      bufferedBarColor: bufferedBarColor ?? primaryColor.withOpacity(0.24),
-      barCapShape: barCapShape,
-      thumbRadius: thumbRadius,
-      thumbColor: thumbColor ?? primaryColor,
-      thumbGlowColor:
-          thumbGlowColor ?? (thumbColor ?? primaryColor).withAlpha(80),
-      thumbGlowRadius: thumbGlowRadius,
-      thumbCanPaintOutsideBar: thumbCanPaintOutsideBar,
-      timeLabelLocation: timeLabelLocation ?? TimeLabelLocation.below,
-      timeLabelType: timeLabelType ?? TimeLabelType.totalTime,
-      timeLabelTextStyle: textStyle,
-      timeLabelPadding: timeLabelPadding,
-      textScaler: textScaler,
+      barHeight: config.barHeight,
+      baseBarColor: config.baseBarColor,
+      progressBarColor: config.progressBarColor,
+      bufferedBarColor: config.bufferedBarColor,
+      barCapShape: config.barCapShape,
+      thumbRadius: config.thumbRadius,
+      thumbColor: config.thumbColor,
+      thumbGlowColor: config.thumbGlowColor,
+      thumbGlowRadius: config.thumbGlowRadius,
+      thumbCanPaintOutsideBar: config.thumbCanPaintOutsideBar,
+      timeLabelLocation: config.timeLabelLocation,
+      timeLabelType: config.timeLabelType,
+      timeLabelTextStyle: config.timeLabelTextStyle,
+      timeLabelPadding: config.timeLabelPadding,
+      textScaler: config.textScaler,
     );
   }
 
   @override
   void updateRenderObject(BuildContext context, RenderObject renderObject) {
-    final theme = Theme.of(context);
-    final primaryColor = theme.colorScheme.primary;
-    final textStyle = timeLabelTextStyle ?? theme.textTheme.bodyLarge;
-    final textScaler = MediaQuery.textScalerOf(context);
+    final config = _resolveConfig(context);
     (renderObject as _RenderProgressBar)
       ..progress = progress
       ..total = total
@@ -299,22 +326,21 @@ class ProgressBar extends LeafRenderObjectWidget {
       ..onDragStart = onDragStart
       ..onDragUpdate = onDragUpdate
       ..onDragEnd = onDragEnd
-      ..barHeight = barHeight
-      ..baseBarColor = baseBarColor ?? primaryColor.withOpacity(0.24)
-      ..progressBarColor = progressBarColor ?? primaryColor
-      ..bufferedBarColor = bufferedBarColor ?? primaryColor.withOpacity(0.24)
-      ..barCapShape = barCapShape
-      ..thumbRadius = thumbRadius
-      ..thumbColor = thumbColor ?? primaryColor
-      ..thumbGlowColor =
-          thumbGlowColor ?? (thumbColor ?? primaryColor).withAlpha(80)
-      ..thumbGlowRadius = thumbGlowRadius
-      ..thumbCanPaintOutsideBar = thumbCanPaintOutsideBar
-      ..timeLabelLocation = timeLabelLocation ?? TimeLabelLocation.below
-      ..timeLabelType = timeLabelType ?? TimeLabelType.totalTime
-      ..timeLabelTextStyle = textStyle
-      ..timeLabelPadding = timeLabelPadding
-      ..textScaler = textScaler;
+      ..barHeight = config.barHeight
+      ..baseBarColor = config.baseBarColor
+      ..progressBarColor = config.progressBarColor
+      ..bufferedBarColor = config.bufferedBarColor
+      ..barCapShape = config.barCapShape
+      ..thumbRadius = config.thumbRadius
+      ..thumbColor = config.thumbColor
+      ..thumbGlowColor = config.thumbGlowColor
+      ..thumbGlowRadius = config.thumbGlowRadius
+      ..thumbCanPaintOutsideBar = config.thumbCanPaintOutsideBar
+      ..timeLabelLocation = config.timeLabelLocation
+      ..timeLabelType = config.timeLabelType
+      ..timeLabelTextStyle = config.timeLabelTextStyle
+      ..timeLabelPadding = config.timeLabelPadding
+      ..textScaler = config.textScaler;
   }
 
   @override
@@ -333,15 +359,23 @@ class ProgressBar extends LeafRenderObjectWidget {
         ifNull: 'unimplemented'));
     properties.add(ObjectFlagProperty<VoidCallback>('onDragEnd', onDragEnd,
         ifNull: 'unimplemented'));
-    properties.add(DoubleProperty('barHeight', barHeight));
-    properties.add(ColorProperty('baseBarColor', baseBarColor));
-    properties.add(ColorProperty('progressBarColor', progressBarColor));
-    properties.add(ColorProperty('bufferedBarColor', bufferedBarColor));
-    properties.add(StringProperty('barCapShape', barCapShape.toString()));
-    properties.add(DoubleProperty('thumbRadius', thumbRadius));
-    properties.add(ColorProperty('thumbColor', thumbColor));
-    properties.add(ColorProperty('thumbGlowColor', thumbGlowColor));
-    properties.add(DoubleProperty('thumbGlowRadius', thumbGlowRadius));
+    properties.add(DoubleProperty('barHeight', barHeight, defaultValue: null));
+    properties
+        .add(ColorProperty('baseBarColor', baseBarColor, defaultValue: null));
+    properties.add(
+        ColorProperty('progressBarColor', progressBarColor, defaultValue: null));
+    properties.add(ColorProperty('bufferedBarColor', bufferedBarColor,
+        defaultValue: null));
+    properties.add(EnumProperty<BarCapShape>('barCapShape', barCapShape,
+        defaultValue: null));
+    properties
+        .add(DoubleProperty('thumbRadius', thumbRadius, defaultValue: null));
+    properties
+        .add(ColorProperty('thumbColor', thumbColor, defaultValue: null));
+    properties.add(
+        ColorProperty('thumbGlowColor', thumbGlowColor, defaultValue: null));
+    properties.add(
+        DoubleProperty('thumbGlowRadius', thumbGlowRadius, defaultValue: null));
     properties.add(
       FlagProperty(
         'thumbCanPaintOutsideBar',
@@ -349,46 +383,20 @@ class ProgressBar extends LeafRenderObjectWidget {
         ifTrue: 'true',
         ifFalse: 'false',
         showName: true,
+        defaultValue: null,
       ),
     );
-    properties
-        .add(StringProperty('timeLabelLocation', timeLabelLocation.toString()));
-    properties.add(StringProperty('timeLabelType', timeLabelType.toString()));
-    properties
-        .add(DiagnosticsProperty('timeLabelTextStyle', timeLabelTextStyle));
-    properties.add(DoubleProperty('timeLabelPadding', timeLabelPadding));
+    properties.add(EnumProperty<TimeLabelLocation>(
+        'timeLabelLocation', timeLabelLocation,
+        defaultValue: null));
+    properties.add(EnumProperty<TimeLabelType>('timeLabelType', timeLabelType,
+        defaultValue: null));
+    properties.add(DiagnosticsProperty<TextStyle>(
+        'timeLabelTextStyle', timeLabelTextStyle,
+        defaultValue: null));
+    properties.add(DoubleProperty('timeLabelPadding', timeLabelPadding,
+        defaultValue: null));
   }
-}
-
-/// The callback signature for when the thumb begins a horizontal drag.
-typedef ThumbDragStartCallback = void Function(ThumbDragDetails details);
-
-/// The callback signature for when the thumb is moving on horizontally and has
-/// new data.
-typedef ThumbDragUpdateCallback = void Function(ThumbDragDetails details);
-
-/// Data to pass back on drag callback events
-class ThumbDragDetails {
-  const ThumbDragDetails({
-    this.timeStamp = Duration.zero,
-    this.globalPosition = Offset.zero,
-    this.localPosition = Offset.zero,
-  });
-
-  /// The duration position of the thumb on the progress bar
-  final Duration timeStamp;
-
-  /// The global position of the drag event moving the thumb on the progress bar.
-  final Offset globalPosition;
-
-  /// The local position of the drag event moving the thumb on the progress bar.
-  final Offset localPosition;
-
-  @override
-  String toString() => '${objectRuntimeType(this, 'ThumbDragDetails')}('
-      'time: $timeStamp, '
-      'global: $globalPosition, '
-      'local: $localPosition)';
 }
 
 // Handles all gestures so that it will always win a the gesture arena.
@@ -420,15 +428,15 @@ class _RenderProgressBar extends RenderBox {
     required Color progressBarColor,
     required Color bufferedBarColor,
     required BarCapShape barCapShape,
-    double thumbRadius = 20.0,
+    required double thumbRadius,
     required Color thumbColor,
     required Color thumbGlowColor,
-    double thumbGlowRadius = 30.0,
-    bool thumbCanPaintOutsideBar = true,
+    required double thumbGlowRadius,
+    required bool thumbCanPaintOutsideBar,
     required TimeLabelLocation timeLabelLocation,
     required TimeLabelType timeLabelType,
-    TextStyle? timeLabelTextStyle,
-    double timeLabelPadding = 0.0,
+    required TextStyle timeLabelTextStyle,
+    required double timeLabelPadding,
     required TextScaler textScaler,
   })  : _total = total,
         _buffered = buffered,
@@ -805,18 +813,17 @@ class _RenderProgressBar extends RenderBox {
     markNeedsLayout();
   }
 
-  /// The text style for the duration text labels. By default this style is
-  /// taken from the theme's [textStyle.bodyText1].
-  TextStyle? get timeLabelTextStyle => _timeLabelTextStyle;
-  TextStyle? _timeLabelTextStyle;
-  set timeLabelTextStyle(TextStyle? value) {
+  /// The text style for the duration text labels.
+  TextStyle get timeLabelTextStyle => _timeLabelTextStyle;
+  TextStyle _timeLabelTextStyle;
+  set timeLabelTextStyle(TextStyle value) {
     if (_timeLabelTextStyle == value) return;
     _timeLabelTextStyle = value;
     _clearLabelCache();
     markNeedsLayout();
   }
 
-  /// The length of the radius for the circular thumb.
+  /// The extra space between the time labels and the progress bar.
   double get timeLabelPadding => _timeLabelPadding;
   double _timeLabelPadding;
   set timeLabelPadding(double value) {
@@ -1133,4 +1140,40 @@ class _RenderProgressBar extends RenderBox {
     markNeedsPaint();
     markNeedsSemanticsUpdate();
   }
+}
+
+class _ResolvedProgressBarConfig {
+  const _ResolvedProgressBarConfig({
+    required this.barHeight,
+    required this.baseBarColor,
+    required this.progressBarColor,
+    required this.bufferedBarColor,
+    required this.barCapShape,
+    required this.thumbRadius,
+    required this.thumbColor,
+    required this.thumbGlowColor,
+    required this.thumbGlowRadius,
+    required this.thumbCanPaintOutsideBar,
+    required this.timeLabelLocation,
+    required this.timeLabelType,
+    required this.timeLabelTextStyle,
+    required this.timeLabelPadding,
+    required this.textScaler,
+  });
+
+  final double barHeight;
+  final Color baseBarColor;
+  final Color progressBarColor;
+  final Color bufferedBarColor;
+  final BarCapShape barCapShape;
+  final double thumbRadius;
+  final Color thumbColor;
+  final Color thumbGlowColor;
+  final double thumbGlowRadius;
+  final bool thumbCanPaintOutsideBar;
+  final TimeLabelLocation timeLabelLocation;
+  final TimeLabelType timeLabelType;
+  final TextStyle timeLabelTextStyle;
+  final double timeLabelPadding;
+  final TextScaler textScaler;
 }

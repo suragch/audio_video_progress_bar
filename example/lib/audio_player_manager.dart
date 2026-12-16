@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:rxdart/rxdart.dart';
 
@@ -15,8 +16,15 @@ class AudioPlayerManager {
               progress: position,
               buffered: playbackEvent.bufferedPosition,
               total: playbackEvent.duration,
-            ));
-    player.setUrl(url);
+            )).shareReplay(maxSize: 1);
+  }
+
+  Future<void> load() async {
+    try {
+      await player.setUrl(url);
+    } catch (e) {
+      debugPrint('Error loading audio source: $e');
+    }
   }
 
   void dispose() {

@@ -62,7 +62,7 @@ Thanks to the [just_audio code example](https://github.com/ryanheise/just_audio/
 
 ## Customization
 
-The default colors use the theme's primary color, so changing the theme will also update this widget:
+`ProgressBar` has no dependency on Material or Cupertino, yet automatically picks up your app's ambient primary color (from `MaterialApp` or `CupertinoApp` via `DefaultSelectionStyle.of(context).cursorColor`) and ambient text style (via `DefaultTextStyle.of(context).style`), so changing the theme will also update this widget:
 
 ![](./supplemental/deep_purple_theme.png)
 
@@ -78,8 +78,8 @@ ProgressBar(
   buffered: buffered,
   total: total,
   progressBarColor: Colors.red,
-  baseBarColor: Colors.white.withOpacity(0.24),
-  bufferedBarColor: Colors.white.withOpacity(0.24),
+  baseBarColor: Colors.white.withValues(alpha: 0.24),
+  bufferedBarColor: Colors.white.withValues(alpha: 0.24),
   thumbColor: Colors.white,
   barHeight: 3.0,
   thumbRadius: 5.0,
@@ -105,6 +105,37 @@ ProgressBar(
 Now the time labels are displayed on the side:
 
 ![](./supplemental/side_labels.png)
+
+You can also configure default styling across a subtree with `ProgressBarTheme`. Setting `progressBarColor` automatically derives `thumbColor`, `baseBarColor`, `bufferedBarColor`, and `thumbGlowColor` unless overridden:
+
+```dart
+ProgressBarTheme(
+  data: const ProgressBarThemeData(
+    progressBarColor: Colors.red,
+  ),
+  child: ProgressBar(
+    progress: progress,
+    total: total,
+  ),
+)
+```
+
+Use `ProgressBarTheme.merge` to override specific properties in a nested subtree while preserving enclosing theme values:
+
+```dart
+ProgressBarTheme.merge(
+  data: const ProgressBarThemeData(
+    barHeight: 8.0,
+    timeLabelLocation: TimeLabelLocation.sides,
+  ),
+  child: ProgressBar(
+    progress: progress,
+    total: total,
+  ),
+)
+```
+
+> **Note:** If you use a custom design system or set `TextSelectionThemeData(cursorColor: ...)` to a color different from your desired progress bar color, wrap your root widget (or `MaterialApp.builder`) in `ProgressBarTheme` to specify the default `progressBarColor`.
 
 ## Notes
 

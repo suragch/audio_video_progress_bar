@@ -1,3 +1,13 @@
+## [3.0.0] - December 15, 2026
+
+- **Breaking**: Remove `package:flutter/material.dart` dependency in favor of `package:flutter/widgets.dart`.
+- **Breaking**: Make visual styling fields on `ProgressBar` nullable (`barHeight`, `barCapShape`, `thumbRadius`, `thumbGlowRadius`, `thumbCanPaintOutsideBar`, `timeLabelPadding`) so omitted values defer to `ProgressBarTheme`.
+- **Breaking**: Default `timeLabelTextStyle` now merges with `DefaultTextStyle.of(context).style` (and respects `MediaQuery.boldTextOf`) instead of replacing with `Theme.of(context).textTheme.bodyLarge`.
+- **Breaking**: Bump minimum constraints to Dart `^3.6.0` and Flutter `>=3.27.0`.
+- Automatically adopt ambient primary color from `DefaultSelectionStyle.of(context).cursorColor` (works out of the box with `MaterialApp` and `CupertinoApp`), falling back to `Color(0xFF2196F3)`.
+- Add `ProgressBarTheme` (`of`, `maybeOf`, `merge`) and `ProgressBarThemeData` (`copyWith`, `merge`, `lerp`, `Diagnosticable`).
+- Replace deprecated `withOpacity` calls with `withValues(alpha: ...)`.
+
 ## [2.0.3] - May 22, 2024
 
 - Fix bar rendered outside the sizedBox (#72)

@@ -1,6 +1,6 @@
 import 'package:audio_video_progress_bar/audio_video_progress_bar.dart';
 import 'package:audio_video_progress_bar_example/audio_player_manager.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:just_audio/just_audio.dart';
 
 /// The basic usage for setting the progress bar state is like this:
@@ -20,7 +20,7 @@ void main() {
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({Key? key}) : super(key: key);
+  const MyApp({super.key});
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder<ThemeVariation>(
@@ -28,7 +28,11 @@ class MyApp extends StatelessWidget {
       builder: (context, value, child) {
         return MaterialApp(
           theme: ThemeData(
-              primarySwatch: value.color, brightness: value.brightness),
+            colorScheme: ColorScheme.fromSeed(
+              seedColor: value.color,
+              brightness: value.brightness,
+            ),
+          ),
           home: const HomeWidget(),
         );
       },
@@ -37,7 +41,7 @@ class MyApp extends StatelessWidget {
 }
 
 class HomeWidget extends StatefulWidget {
-  const HomeWidget({Key? key}) : super(key: key);
+  const HomeWidget({super.key});
 
   @override
   State<HomeWidget> createState() => _HomeWidgetState();
@@ -51,6 +55,11 @@ class _HomeWidgetState extends State<HomeWidget> {
     super.initState();
     manager = AudioPlayerManager();
     manager.init();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        manager.load();
+      }
+    });
   }
 
   @override
@@ -71,15 +80,15 @@ var themeNotifier = ValueNotifier<ThemeVariation>(
 
 class ThemeVariation {
   const ThemeVariation(this.color, this.brightness);
-  final MaterialColor color;
+  final Color color;
   final Brightness brightness;
 }
 
 class FullExample extends StatefulWidget {
   const FullExample({
-    Key? key,
+    super.key,
     required this.audioPlayerManager,
-  }) : super(key: key);
+  });
 
   final AudioPlayerManager audioPlayerManager;
 
@@ -89,31 +98,20 @@ class FullExample extends StatefulWidget {
 
 class _FullExampleState extends State<FullExample> {
   var _isShowingWidgetOutline = false;
-  var _labelLocation = TimeLabelLocation.below;
-  var _labelType = TimeLabelType.totalTime;
+  var _useProgressBarTheme = false;
+  TimeLabelLocation? _labelLocation;
+  TimeLabelType? _labelType;
   TextStyle? _labelStyle;
-  var _thumbRadius = 10.0;
-  var _labelPadding = 0.0;
-  var _barHeight = 5.0;
-  var _barCapShape = BarCapShape.round;
+  double? _thumbRadius;
+  double? _labelPadding;
+  double? _barHeight;
+  BarCapShape? _barCapShape;
   Color? _baseBarColor;
   Color? _progressBarColor;
   Color? _bufferedBarColor;
   Color? _thumbColor;
   Color? _thumbGlowColor;
-  var _thumbCanPaintOutsideBar = true;
-
-  @override
-  void initState() {
-    super.initState();
-    widget.audioPlayerManager.init();
-  }
-
-  @override
-  void dispose() {
-    widget.audioPlayerManager.dispose();
-    super.dispose();
-  }
+  bool? _thumbCanPaintOutsideBar;
 
   @override
   Widget build(BuildContext context) {
@@ -127,6 +125,7 @@ class _FullExampleState extends State<FullExample> {
                 child: ListView(
                   children: [
                     _themeButtons(),
+                    _progressBarThemeButtons(),
                     _widgetSizeButtons(),
                     const SizedBox(height: 20),
                     const Text(
@@ -153,7 +152,16 @@ class _FullExampleState extends State<FullExample> {
               const SizedBox(height: 20),
               Container(
                 decoration: _widgetBorder(),
-                child: _progressBar(),
+                child: ProgressBarTheme(
+                  data: _useProgressBarTheme
+                      ? const ProgressBarThemeData(
+                          progressBarColor: Colors.teal,
+                          barHeight: 12.0,
+                          timeLabelLocation: TimeLabelLocation.sides,
+                        )
+                      : const ProgressBarThemeData(),
+                  child: _progressBar(),
+                ),
               ),
               const SizedBox(height: 20),
               _playButton(),
@@ -167,20 +175,73 @@ class _FullExampleState extends State<FullExample> {
   Wrap _themeButtons() {
     return Wrap(children: [
       OutlinedButton(
-        child: const Text('light'),
+        child: const Text('blue light'),
         onPressed: () {
           themeNotifier.value =
               const ThemeVariation(Colors.blue, Brightness.light);
         },
       ),
       OutlinedButton(
-        child: const Text('dark'),
+        child: const Text('blue dark'),
         onPressed: () {
           themeNotifier.value =
               const ThemeVariation(Colors.blue, Brightness.dark);
         },
       ),
+      OutlinedButton(
+        child: const Text('purple light'),
+        onPressed: () {
+          themeNotifier.value =
+              const ThemeVariation(Colors.deepPurple, Brightness.light);
+        },
+      ),
+      OutlinedButton(
+        child: const Text('orange dark'),
+        onPressed: () {
+          themeNotifier.value =
+              const ThemeVariation(Colors.orange, Brightness.dark);
+        },
+      ),
     ]);
+  }
+
+  Wrap _progressBarThemeButtons() {
+    return Wrap(children: [
+      OutlinedButton(
+        onPressed: () {
+          setState(() => _useProgressBarTheme = false);
+        },
+        child: const Text('app theme'),
+      ),
+      OutlinedButton(
+        onPressed: () {
+          setState(() => _useProgressBarTheme = true);
+        },
+        child: const Text('ProgressBarTheme (teal / thick / sides)'),
+      ),
+      OutlinedButton(
+        onPressed: _resetWidgetOverrides,
+        child: const Text('reset widget overrides'),
+      ),
+    ]);
+  }
+
+  void _resetWidgetOverrides() {
+    setState(() {
+      _labelLocation = null;
+      _labelType = null;
+      _labelStyle = null;
+      _thumbRadius = null;
+      _labelPadding = null;
+      _barHeight = null;
+      _barCapShape = null;
+      _baseBarColor = null;
+      _progressBarColor = null;
+      _bufferedBarColor = null;
+      _thumbColor = null;
+      _thumbGlowColor = null;
+      _thumbCanPaintOutsideBar = null;
+    });
   }
 
   Wrap _widgetSizeButtons() {
@@ -255,7 +316,6 @@ class _FullExampleState extends State<FullExample> {
   }
 
   Wrap _labelSizeButtons() {
-    final fontColor = Theme.of(context).textTheme.bodyLarge?.color;
     return Wrap(children: [
       OutlinedButton(
         child: const Text('standard font size'),
@@ -266,15 +326,13 @@ class _FullExampleState extends State<FullExample> {
       OutlinedButton(
         child: const Text('large'),
         onPressed: () {
-          setState(
-              () => _labelStyle = TextStyle(fontSize: 40, color: fontColor));
+          setState(() => _labelStyle = const TextStyle(fontSize: 40));
         },
       ),
       OutlinedButton(
         child: const Text('small'),
         onPressed: () {
-          setState(
-              () => _labelStyle = TextStyle(fontSize: 8, color: fontColor));
+          setState(() => _labelStyle = const TextStyle(fontSize: 8));
         },
       ),
     ]);
@@ -285,7 +343,7 @@ class _FullExampleState extends State<FullExample> {
       OutlinedButton(
         child: const Text('standard thumb radius'),
         onPressed: () {
-          setState(() => _thumbRadius = 10);
+          setState(() => _thumbRadius = null);
         },
       ),
       OutlinedButton(
@@ -308,7 +366,7 @@ class _FullExampleState extends State<FullExample> {
       OutlinedButton(
         child: const Text('standard padding'),
         onPressed: () {
-          setState(() => _labelPadding = 0.0);
+          setState(() => _labelPadding = null);
         },
       ),
       OutlinedButton(
@@ -331,7 +389,7 @@ class _FullExampleState extends State<FullExample> {
       OutlinedButton(
         child: const Text('standard bar height'),
         onPressed: () {
-          setState(() => _barHeight = 5.0);
+          setState(() => _barHeight = null);
         },
       ),
       OutlinedButton(
@@ -384,11 +442,11 @@ class _FullExampleState extends State<FullExample> {
         child: const Text('custom'),
         onPressed: () {
           setState(() {
-            _baseBarColor = Colors.grey.withOpacity(0.2);
+            _baseBarColor = Colors.grey.withValues(alpha: 0.2);
             _progressBarColor = Colors.green;
-            _bufferedBarColor = Colors.grey.withOpacity(0.2);
+            _bufferedBarColor = Colors.grey.withValues(alpha: 0.2);
             _thumbColor = Colors.purple;
-            _thumbGlowColor = Colors.green.withOpacity(0.3);
+            _thumbGlowColor = Colors.green.withValues(alpha: 0.3);
           });
         },
       ),

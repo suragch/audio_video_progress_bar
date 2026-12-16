@@ -1,7 +1,7 @@
 name: audio_video_progress_bar
 description: A progress bar widget to show or change the position of an audio or
   video stream.
-version: 2.0.3
+version: 3.0.0
 homepage: https://github.com/suragch/audio_video_progress_bar
 funding:
   - https://www.buymeacoffee.com/suragchdev
@@ -11,8 +11,8 @@ topics:
   - progress-bar
 
 environment:
-  sdk: ^3.0.0
-  flutter: ">=3.0.0"
+  sdk: ^3.6.0
+  flutter: ">=3.27.0"
 
 dependencies:
   flutter:
