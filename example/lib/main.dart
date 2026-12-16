@@ -85,10 +85,7 @@ class ThemeVariation {
 }
 
 class FullExample extends StatefulWidget {
-  const FullExample({
-    super.key,
-    required this.audioPlayerManager,
-  });
+  const FullExample({super.key, required this.audioPlayerManager});
 
   final AudioPlayerManager audioPlayerManager;
 
@@ -173,57 +170,69 @@ class _FullExampleState extends State<FullExample> {
   }
 
   Wrap _themeButtons() {
-    return Wrap(children: [
-      OutlinedButton(
-        child: const Text('blue light'),
-        onPressed: () {
-          themeNotifier.value =
-              const ThemeVariation(Colors.blue, Brightness.light);
-        },
-      ),
-      OutlinedButton(
-        child: const Text('blue dark'),
-        onPressed: () {
-          themeNotifier.value =
-              const ThemeVariation(Colors.blue, Brightness.dark);
-        },
-      ),
-      OutlinedButton(
-        child: const Text('purple light'),
-        onPressed: () {
-          themeNotifier.value =
-              const ThemeVariation(Colors.deepPurple, Brightness.light);
-        },
-      ),
-      OutlinedButton(
-        child: const Text('orange dark'),
-        onPressed: () {
-          themeNotifier.value =
-              const ThemeVariation(Colors.orange, Brightness.dark);
-        },
-      ),
-    ]);
+    return Wrap(
+      children: [
+        OutlinedButton(
+          child: const Text('blue light'),
+          onPressed: () {
+            themeNotifier.value = const ThemeVariation(
+              Colors.blue,
+              Brightness.light,
+            );
+          },
+        ),
+        OutlinedButton(
+          child: const Text('blue dark'),
+          onPressed: () {
+            themeNotifier.value = const ThemeVariation(
+              Colors.blue,
+              Brightness.dark,
+            );
+          },
+        ),
+        OutlinedButton(
+          child: const Text('purple light'),
+          onPressed: () {
+            themeNotifier.value = const ThemeVariation(
+              Colors.deepPurple,
+              Brightness.light,
+            );
+          },
+        ),
+        OutlinedButton(
+          child: const Text('orange dark'),
+          onPressed: () {
+            themeNotifier.value = const ThemeVariation(
+              Colors.orange,
+              Brightness.dark,
+            );
+          },
+        ),
+      ],
+    );
   }
 
   Wrap _progressBarThemeButtons() {
-    return Wrap(children: [
-      OutlinedButton(
-        onPressed: () {
-          setState(() => _useProgressBarTheme = false);
-        },
-        child: const Text('app theme'),
-      ),
-      OutlinedButton(
-        onPressed: () {
-          setState(() => _useProgressBarTheme = true);
-        },
-        child: const Text('ProgressBarTheme (teal / thick / sides)'),
-      ),
-      OutlinedButton(
-        onPressed: _resetWidgetOverrides,
-        child: const Text('reset widget overrides'),
-      ),
-    ]);
+    return Wrap(
+      children: [
+        OutlinedButton(
+          onPressed: () {
+            setState(() => _useProgressBarTheme = false);
+          },
+          child: const Text('app theme'),
+        ),
+        OutlinedButton(
+          onPressed: () {
+            setState(() => _useProgressBarTheme = true);
+          },
+          child: const Text('ProgressBarTheme'),
+        ),
+        OutlinedButton(
+          onPressed: _resetWidgetOverrides,
+          child: const Text('reset widget overrides'),
+        ),
+      ],
+    );
   }
 
   void _resetWidgetOverrides() {
@@ -245,20 +254,22 @@ class _FullExampleState extends State<FullExample> {
   }
 
   Wrap _widgetSizeButtons() {
-    return Wrap(children: [
-      OutlinedButton(
-        child: const Text('hide widget size'),
-        onPressed: () {
-          setState(() => _isShowingWidgetOutline = false);
-        },
-      ),
-      OutlinedButton(
-        child: const Text('show'),
-        onPressed: () {
-          setState(() => _isShowingWidgetOutline = true);
-        },
-      ),
-    ]);
+    return Wrap(
+      children: [
+        OutlinedButton(
+          child: const Text('hide widget size'),
+          onPressed: () {
+            setState(() => _isShowingWidgetOutline = false);
+          },
+        ),
+        OutlinedButton(
+          child: const Text('show'),
+          onPressed: () {
+            setState(() => _isShowingWidgetOutline = true);
+          },
+        ),
+      ],
+    );
   }
 
   BoxDecoration _widgetBorder() {
@@ -270,204 +281,222 @@ class _FullExampleState extends State<FullExample> {
   }
 
   Wrap _labelLocationButtons() {
-    return Wrap(children: [
-      OutlinedButton(
-        child: const Text('below'),
-        onPressed: () {
-          setState(() => _labelLocation = TimeLabelLocation.below);
-        },
-      ),
-      OutlinedButton(
-        child: const Text('above'),
-        onPressed: () {
-          setState(() => _labelLocation = TimeLabelLocation.above);
-        },
-      ),
-      OutlinedButton(
-        child: const Text('sides'),
-        onPressed: () {
-          setState(() => _labelLocation = TimeLabelLocation.sides);
-        },
-      ),
-      OutlinedButton(
-        child: const Text('none'),
-        onPressed: () {
-          setState(() => _labelLocation = TimeLabelLocation.none);
-        },
-      ),
-    ]);
+    return Wrap(
+      children: [
+        OutlinedButton(
+          child: const Text('below'),
+          onPressed: () {
+            setState(() => _labelLocation = TimeLabelLocation.below);
+          },
+        ),
+        OutlinedButton(
+          child: const Text('above'),
+          onPressed: () {
+            setState(() => _labelLocation = TimeLabelLocation.above);
+          },
+        ),
+        OutlinedButton(
+          child: const Text('sides'),
+          onPressed: () {
+            setState(() => _labelLocation = TimeLabelLocation.sides);
+          },
+        ),
+        OutlinedButton(
+          child: const Text('none'),
+          onPressed: () {
+            setState(() => _labelLocation = TimeLabelLocation.none);
+          },
+        ),
+      ],
+    );
   }
 
   Wrap _labelTypeButtons() {
-    return Wrap(children: [
-      OutlinedButton(
-        child: const Text('total time'),
-        onPressed: () {
-          setState(() => _labelType = TimeLabelType.totalTime);
-        },
-      ),
-      OutlinedButton(
-        child: const Text('remaining time'),
-        onPressed: () {
-          setState(() => _labelType = TimeLabelType.remainingTime);
-        },
-      ),
-    ]);
+    return Wrap(
+      children: [
+        OutlinedButton(
+          child: const Text('total time'),
+          onPressed: () {
+            setState(() => _labelType = TimeLabelType.totalTime);
+          },
+        ),
+        OutlinedButton(
+          child: const Text('remaining time'),
+          onPressed: () {
+            setState(() => _labelType = TimeLabelType.remainingTime);
+          },
+        ),
+      ],
+    );
   }
 
   Wrap _labelSizeButtons() {
-    return Wrap(children: [
-      OutlinedButton(
-        child: const Text('standard font size'),
-        onPressed: () {
-          setState(() => _labelStyle = null);
-        },
-      ),
-      OutlinedButton(
-        child: const Text('large'),
-        onPressed: () {
-          setState(() => _labelStyle = const TextStyle(fontSize: 40));
-        },
-      ),
-      OutlinedButton(
-        child: const Text('small'),
-        onPressed: () {
-          setState(() => _labelStyle = const TextStyle(fontSize: 8));
-        },
-      ),
-    ]);
+    return Wrap(
+      children: [
+        OutlinedButton(
+          child: const Text('standard font size'),
+          onPressed: () {
+            setState(() => _labelStyle = null);
+          },
+        ),
+        OutlinedButton(
+          child: const Text('large'),
+          onPressed: () {
+            setState(() => _labelStyle = const TextStyle(fontSize: 40));
+          },
+        ),
+        OutlinedButton(
+          child: const Text('small'),
+          onPressed: () {
+            setState(() => _labelStyle = const TextStyle(fontSize: 8));
+          },
+        ),
+      ],
+    );
   }
 
   Wrap _thumbSizeButtons() {
-    return Wrap(children: [
-      OutlinedButton(
-        child: const Text('standard thumb radius'),
-        onPressed: () {
-          setState(() => _thumbRadius = null);
-        },
-      ),
-      OutlinedButton(
-        child: const Text('large'),
-        onPressed: () {
-          setState(() => _thumbRadius = 20);
-        },
-      ),
-      OutlinedButton(
-        child: const Text('small'),
-        onPressed: () {
-          setState(() => _thumbRadius = 5);
-        },
-      ),
-    ]);
+    return Wrap(
+      children: [
+        OutlinedButton(
+          child: const Text('standard thumb radius'),
+          onPressed: () {
+            setState(() => _thumbRadius = null);
+          },
+        ),
+        OutlinedButton(
+          child: const Text('large'),
+          onPressed: () {
+            setState(() => _thumbRadius = 20);
+          },
+        ),
+        OutlinedButton(
+          child: const Text('small'),
+          onPressed: () {
+            setState(() => _thumbRadius = 5);
+          },
+        ),
+      ],
+    );
   }
 
   Wrap _paddingSizeButtons() {
-    return Wrap(children: [
-      OutlinedButton(
-        child: const Text('standard padding'),
-        onPressed: () {
-          setState(() => _labelPadding = null);
-        },
-      ),
-      OutlinedButton(
-        child: const Text('10 padding'),
-        onPressed: () {
-          setState(() => _labelPadding = 10);
-        },
-      ),
-      OutlinedButton(
-        child: const Text('-5 padding'),
-        onPressed: () {
-          setState(() => _labelPadding = -5);
-        },
-      ),
-    ]);
+    return Wrap(
+      children: [
+        OutlinedButton(
+          child: const Text('standard padding'),
+          onPressed: () {
+            setState(() => _labelPadding = null);
+          },
+        ),
+        OutlinedButton(
+          child: const Text('10 padding'),
+          onPressed: () {
+            setState(() => _labelPadding = 10);
+          },
+        ),
+        OutlinedButton(
+          child: const Text('-5 padding'),
+          onPressed: () {
+            setState(() => _labelPadding = -5);
+          },
+        ),
+      ],
+    );
   }
 
   Wrap _barHeightButtons() {
-    return Wrap(children: [
-      OutlinedButton(
-        child: const Text('standard bar height'),
-        onPressed: () {
-          setState(() => _barHeight = null);
-        },
-      ),
-      OutlinedButton(
-        child: const Text('thin'),
-        onPressed: () {
-          setState(() => _barHeight = 1.0);
-        },
-      ),
-      OutlinedButton(
-        child: const Text('thick'),
-        onPressed: () {
-          setState(() => _barHeight = 20.0);
-        },
-      ),
-    ]);
+    return Wrap(
+      children: [
+        OutlinedButton(
+          child: const Text('standard bar height'),
+          onPressed: () {
+            setState(() => _barHeight = null);
+          },
+        ),
+        OutlinedButton(
+          child: const Text('thin'),
+          onPressed: () {
+            setState(() => _barHeight = 1.0);
+          },
+        ),
+        OutlinedButton(
+          child: const Text('thick'),
+          onPressed: () {
+            setState(() => _barHeight = 20.0);
+          },
+        ),
+      ],
+    );
   }
 
   Wrap _barCapShapeButtons() {
-    return Wrap(children: [
-      OutlinedButton(
-        child: const Text('round caps'),
-        onPressed: () {
-          setState(() => _barCapShape = BarCapShape.round);
-        },
-      ),
-      OutlinedButton(
-        child: const Text('square'),
-        onPressed: () {
-          setState(() => _barCapShape = BarCapShape.square);
-        },
-      ),
-    ]);
+    return Wrap(
+      children: [
+        OutlinedButton(
+          child: const Text('round caps'),
+          onPressed: () {
+            setState(() => _barCapShape = BarCapShape.round);
+          },
+        ),
+        OutlinedButton(
+          child: const Text('square'),
+          onPressed: () {
+            setState(() => _barCapShape = BarCapShape.square);
+          },
+        ),
+      ],
+    );
   }
 
   Wrap _barColorButtons() {
-    return Wrap(children: [
-      OutlinedButton(
-        child: const Text('theme colors'),
-        onPressed: () {
-          setState(() {
-            _baseBarColor = null;
-            _progressBarColor = null;
-            _bufferedBarColor = null;
-            _thumbColor = null;
-            _thumbGlowColor = null;
-          });
-        },
-      ),
-      OutlinedButton(
-        child: const Text('custom'),
-        onPressed: () {
-          setState(() {
-            _baseBarColor = Colors.grey.withValues(alpha: 0.2);
-            _progressBarColor = Colors.green;
-            _bufferedBarColor = Colors.grey.withValues(alpha: 0.2);
-            _thumbColor = Colors.purple;
-            _thumbGlowColor = Colors.green.withValues(alpha: 0.3);
-          });
-        },
-      ),
-    ]);
+    return Wrap(
+      children: [
+        OutlinedButton(
+          child: const Text('theme colors'),
+          onPressed: () {
+            setState(() {
+              _baseBarColor = null;
+              _progressBarColor = null;
+              _bufferedBarColor = null;
+              _thumbColor = null;
+              _thumbGlowColor = null;
+            });
+          },
+        ),
+        OutlinedButton(
+          child: const Text('custom'),
+          onPressed: () {
+            setState(() {
+              _baseBarColor = Colors.grey.withValues(alpha: 0.2);
+              _progressBarColor = Colors.green;
+              _bufferedBarColor = Colors.grey.withValues(alpha: 0.2);
+              _thumbColor = Colors.purple;
+              _thumbGlowColor = Colors.green.withValues(alpha: 0.3);
+            });
+          },
+        ),
+      ],
+    );
   }
 
   Wrap _thumbOutsideBarButtons() {
-    return Wrap(children: [
-      OutlinedButton(
-        child: const Text('thumb can paint outside bar'),
-        onPressed: () {
-          setState(() => _thumbCanPaintOutsideBar = true);
-        },
-      ),
-      OutlinedButton(
-        child: const Text('false'),
-        onPressed: () {
-          setState(() => _thumbCanPaintOutsideBar = false);
-        },
-      ),
-    ]);
+    return Wrap(
+      children: [
+        OutlinedButton(
+          child: const Text('thumb can paint outside bar'),
+          onPressed: () {
+            setState(() => _thumbCanPaintOutsideBar = true);
+          },
+        ),
+        OutlinedButton(
+          child: const Text('false'),
+          onPressed: () {
+            setState(() => _thumbCanPaintOutsideBar = false);
+          },
+        ),
+      ],
+    );
   }
 
   StreamBuilder<DurationState> _progressBar() {

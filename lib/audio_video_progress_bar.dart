@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'src/progress_bar_theme.dart';
@@ -17,7 +18,7 @@ export 'src/progress_bar_types.dart';
 /// This widget does not itself play audio or video content, but you can
 /// use it in conjunction with an audio plugin. It is a more convenient
 /// replacement for the Flutter Slider widget.
-class ProgressBar extends LeafRenderObjectWidget {
+class ProgressBar extends StatefulWidget {
   /// You must set the current audio or video duration [progress] and also
   /// the [total] duration. Optionally set the [buffered] content progress
   /// as well.
@@ -47,6 +48,8 @@ class ProgressBar extends LeafRenderObjectWidget {
     this.timeLabelType,
     this.timeLabelTextStyle,
     this.timeLabelPadding,
+    this.focusNode,
+    this.autofocus = false,
   });
 
   /// The elapsed playing time of the media.
@@ -216,132 +219,20 @@ class ProgressBar extends LeafRenderObjectWidget {
   /// number will move them closer.
   final double? timeLabelPadding;
 
+  /// An optional focus node to use for keyboard focus on this widget.
+  ///
+  /// If omitted, an internal focus node is managed automatically.
+  final FocusNode? focusNode;
+
+  /// Whether this widget should request focus automatically when mounted.
+  ///
+  /// Defaults to `false`.
+  final bool autofocus;
+
   static const Color _defaultPrimaryColor = Color(0xFF2196F3);
 
-  _ResolvedProgressBarConfig _resolveConfig(BuildContext context) {
-    final theme = ProgressBarTheme.maybeOf(context);
-    final resolvedProgressBarColor = progressBarColor ??
-        theme?.progressBarColor ??
-        DefaultSelectionStyle.of(context).cursorColor ??
-        _defaultPrimaryColor;
-    final resolvedThumbColor =
-        thumbColor ?? theme?.thumbColor ?? resolvedProgressBarColor;
-    final resolvedTimeLabelLocation = timeLabelLocation ??
-        theme?.timeLabelLocation ??
-        TimeLabelLocation.below;
-    final resolvedTimeLabelTextStyle =
-        resolvedTimeLabelLocation == TimeLabelLocation.none
-            ? const TextStyle()
-            : _resolveTimeLabelTextStyle(context, theme?.timeLabelTextStyle);
-    final resolvedTextScaler =
-        resolvedTimeLabelLocation == TimeLabelLocation.none
-            ? TextScaler.noScaling
-            : MediaQuery.textScalerOf(context);
-    return _ResolvedProgressBarConfig(
-      barHeight: barHeight ?? theme?.barHeight ?? 5.0,
-      baseBarColor: baseBarColor ??
-          theme?.baseBarColor ??
-          resolvedProgressBarColor.withValues(alpha: 0.24),
-      progressBarColor: resolvedProgressBarColor,
-      bufferedBarColor: bufferedBarColor ??
-          theme?.bufferedBarColor ??
-          resolvedProgressBarColor.withValues(alpha: 0.24),
-      barCapShape: barCapShape ?? theme?.barCapShape ?? BarCapShape.round,
-      thumbRadius: thumbRadius ?? theme?.thumbRadius ?? 10.0,
-      thumbColor: resolvedThumbColor,
-      thumbGlowColor: thumbGlowColor ??
-          theme?.thumbGlowColor ??
-          resolvedThumbColor.withValues(alpha: 80 / 255),
-      thumbGlowRadius: thumbGlowRadius ?? theme?.thumbGlowRadius ?? 30.0,
-      thumbCanPaintOutsideBar:
-          thumbCanPaintOutsideBar ?? theme?.thumbCanPaintOutsideBar ?? true,
-      timeLabelLocation: resolvedTimeLabelLocation,
-      timeLabelType:
-          timeLabelType ?? theme?.timeLabelType ?? TimeLabelType.totalTime,
-      timeLabelTextStyle: resolvedTimeLabelTextStyle,
-      timeLabelPadding: timeLabelPadding ?? theme?.timeLabelPadding ?? 0.0,
-      textScaler: resolvedTextScaler,
-    );
-  }
-
-  TextStyle _resolveTimeLabelTextStyle(
-    BuildContext context,
-    TextStyle? themeStyle,
-  ) {
-    TextStyle effectiveStyle = DefaultTextStyle.of(context).style;
-    if (themeStyle != null) {
-      effectiveStyle =
-          themeStyle.inherit ? effectiveStyle.merge(themeStyle) : themeStyle;
-    }
-    if (timeLabelTextStyle != null) {
-      effectiveStyle = timeLabelTextStyle!.inherit
-          ? effectiveStyle.merge(timeLabelTextStyle)
-          : timeLabelTextStyle!;
-    }
-    if (MediaQuery.boldTextOf(context)) {
-      effectiveStyle = effectiveStyle.merge(
-        const TextStyle(fontWeight: FontWeight.bold),
-      );
-    }
-    return effectiveStyle;
-  }
-
   @override
-  RenderObject createRenderObject(BuildContext context) {
-    final config = _resolveConfig(context);
-    return _RenderProgressBar(
-      progress: progress,
-      total: total,
-      buffered: buffered ?? Duration.zero,
-      onSeek: onSeek,
-      onDragStart: onDragStart,
-      onDragUpdate: onDragUpdate,
-      onDragEnd: onDragEnd,
-      barHeight: config.barHeight,
-      baseBarColor: config.baseBarColor,
-      progressBarColor: config.progressBarColor,
-      bufferedBarColor: config.bufferedBarColor,
-      barCapShape: config.barCapShape,
-      thumbRadius: config.thumbRadius,
-      thumbColor: config.thumbColor,
-      thumbGlowColor: config.thumbGlowColor,
-      thumbGlowRadius: config.thumbGlowRadius,
-      thumbCanPaintOutsideBar: config.thumbCanPaintOutsideBar,
-      timeLabelLocation: config.timeLabelLocation,
-      timeLabelType: config.timeLabelType,
-      timeLabelTextStyle: config.timeLabelTextStyle,
-      timeLabelPadding: config.timeLabelPadding,
-      textScaler: config.textScaler,
-    );
-  }
-
-  @override
-  void updateRenderObject(BuildContext context, RenderObject renderObject) {
-    final config = _resolveConfig(context);
-    (renderObject as _RenderProgressBar)
-      ..progress = progress
-      ..total = total
-      ..buffered = buffered ?? Duration.zero
-      ..onSeek = onSeek
-      ..onDragStart = onDragStart
-      ..onDragUpdate = onDragUpdate
-      ..onDragEnd = onDragEnd
-      ..barHeight = config.barHeight
-      ..baseBarColor = config.baseBarColor
-      ..progressBarColor = config.progressBarColor
-      ..bufferedBarColor = config.bufferedBarColor
-      ..barCapShape = config.barCapShape
-      ..thumbRadius = config.thumbRadius
-      ..thumbColor = config.thumbColor
-      ..thumbGlowColor = config.thumbGlowColor
-      ..thumbGlowRadius = config.thumbGlowRadius
-      ..thumbCanPaintOutsideBar = config.thumbCanPaintOutsideBar
-      ..timeLabelLocation = config.timeLabelLocation
-      ..timeLabelType = config.timeLabelType
-      ..timeLabelTextStyle = config.timeLabelTextStyle
-      ..timeLabelPadding = config.timeLabelPadding
-      ..textScaler = config.textScaler;
-  }
+  State<ProgressBar> createState() => _ProgressBarState();
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -396,6 +287,343 @@ class ProgressBar extends LeafRenderObjectWidget {
         defaultValue: null));
     properties.add(DoubleProperty('timeLabelPadding', timeLabelPadding,
         defaultValue: null));
+    properties.add(DiagnosticsProperty<FocusNode>('focusNode', focusNode,
+        defaultValue: null));
+    properties.add(FlagProperty(
+      'autofocus',
+      value: autofocus,
+      ifTrue: 'autofocus',
+      defaultValue: false,
+    ));
+  }
+}
+
+class _IncreaseProgressIntent extends Intent {
+  const _IncreaseProgressIntent();
+}
+
+class _DecreaseProgressIntent extends Intent {
+  const _DecreaseProgressIntent();
+}
+
+class _ProgressBarState extends State<ProgressBar>
+    with SingleTickerProviderStateMixin {
+  static const Duration _glowAnimationDuration = Duration(milliseconds: 100);
+
+  static const Map<ShortcutActivator, Intent> _shortcuts =
+      <ShortcutActivator, Intent>{
+    SingleActivator(LogicalKeyboardKey.arrowRight): _IncreaseProgressIntent(),
+    SingleActivator(LogicalKeyboardKey.arrowUp): _IncreaseProgressIntent(),
+    SingleActivator(LogicalKeyboardKey.arrowLeft): _DecreaseProgressIntent(),
+    SingleActivator(LogicalKeyboardKey.arrowDown): _DecreaseProgressIntent(),
+  };
+
+  late final AnimationController _glowController;
+  late final CurvedAnimation _glowAnimation;
+  late final Map<Type, Action<Intent>> _actions;
+
+  BuildContext? _renderObjectContext;
+
+  bool _dragging = false;
+  bool _hovered = false;
+  bool _focused = false;
+  double _glowAlphaScale = 1.0;
+
+  @override
+  void initState() {
+    super.initState();
+    _glowController = AnimationController(
+      duration: _glowAnimationDuration,
+      vsync: this,
+    );
+    _glowAnimation = CurvedAnimation(
+      parent: _glowController,
+      curve: Curves.fastOutSlowIn,
+    );
+    _actions = <Type, Action<Intent>>{
+      _IncreaseProgressIntent: CallbackAction<_IncreaseProgressIntent>(
+        onInvoke: (_) {
+          _performSemanticAction((renderObject) => renderObject.increaseAction());
+          return null;
+        },
+      ),
+      _DecreaseProgressIntent: CallbackAction<_DecreaseProgressIntent>(
+        onInvoke: (_) {
+          _performSemanticAction((renderObject) => renderObject.decreaseAction());
+          return null;
+        },
+      ),
+    };
+  }
+
+  @override
+  void dispose() {
+    _glowAnimation.dispose();
+    _glowController.dispose();
+    super.dispose();
+  }
+
+  void _performSemanticAction(void Function(_RenderProgressBar) action) {
+    final renderContext = _renderObjectContext;
+    if (!mounted || renderContext == null || !renderContext.mounted) return;
+    final renderObject = renderContext.findRenderObject();
+    if (renderObject is _RenderProgressBar) {
+      action(renderObject);
+    }
+  }
+
+  void _handleDraggingChanged(bool isDragging) {
+    if (!mounted) return;
+    _updateGlowState(dragging: isDragging);
+  }
+
+  void _handleHoverHighlight(bool isHovered) {
+    if (!mounted) return;
+    _updateGlowState(hovered: isHovered);
+  }
+
+  void _handleFocusChange(bool isFocused) {
+    if (!mounted) return;
+    _updateGlowState(focused: isFocused);
+  }
+
+  void _updateGlowState({bool? dragging, bool? hovered, bool? focused}) {
+    final nextDragging = dragging ?? _dragging;
+    final nextHovered = hovered ?? _hovered;
+    final nextFocused = focused ?? _focused;
+
+    final shouldShowGlow = nextDragging || nextHovered || nextFocused;
+    final double nextAlphaScale;
+    if (nextDragging || nextFocused) {
+      nextAlphaScale = 1.0;
+    } else if (nextHovered) {
+      nextAlphaScale = 0.5;
+    } else {
+      // Preserve the active alpha scale while closing so a hover-only glow
+      // fades out from 50% opacity instead of snapping to 100%.
+      nextAlphaScale = _glowAlphaScale;
+    }
+
+    final changed = nextDragging != _dragging ||
+        nextHovered != _hovered ||
+        nextFocused != _focused ||
+        nextAlphaScale != _glowAlphaScale;
+
+    if (shouldShowGlow) {
+      _glowController.forward();
+    } else {
+      _glowController.reverse();
+    }
+
+    if (changed) {
+      setState(() {
+        _dragging = nextDragging;
+        _hovered = nextHovered;
+        _focused = nextFocused;
+        _glowAlphaScale = nextAlphaScale;
+      });
+    }
+  }
+
+  _ResolvedProgressBarConfig _resolveConfig(BuildContext context) {
+    final theme = ProgressBarTheme.maybeOf(context);
+    final resolvedProgressBarColor = widget.progressBarColor ??
+        theme?.progressBarColor ??
+        DefaultSelectionStyle.of(context).cursorColor ??
+        ProgressBar._defaultPrimaryColor;
+    final resolvedThumbColor =
+        widget.thumbColor ?? theme?.thumbColor ?? resolvedProgressBarColor;
+    final resolvedTimeLabelLocation = widget.timeLabelLocation ??
+        theme?.timeLabelLocation ??
+        TimeLabelLocation.below;
+    final resolvedTimeLabelTextStyle =
+        resolvedTimeLabelLocation == TimeLabelLocation.none
+            ? const TextStyle()
+            : _resolveTimeLabelTextStyle(context, theme?.timeLabelTextStyle);
+    final resolvedTextScaler =
+        resolvedTimeLabelLocation == TimeLabelLocation.none
+            ? TextScaler.noScaling
+            : MediaQuery.textScalerOf(context);
+    return _ResolvedProgressBarConfig(
+      barHeight: widget.barHeight ?? theme?.barHeight ?? 5.0,
+      baseBarColor: widget.baseBarColor ??
+          theme?.baseBarColor ??
+          resolvedProgressBarColor.withValues(alpha: 0.24),
+      progressBarColor: resolvedProgressBarColor,
+      bufferedBarColor: widget.bufferedBarColor ??
+          theme?.bufferedBarColor ??
+          resolvedProgressBarColor.withValues(alpha: 0.24),
+      barCapShape:
+          widget.barCapShape ?? theme?.barCapShape ?? BarCapShape.round,
+      thumbRadius: widget.thumbRadius ?? theme?.thumbRadius ?? 10.0,
+      thumbColor: resolvedThumbColor,
+      thumbGlowColor: widget.thumbGlowColor ??
+          theme?.thumbGlowColor ??
+          resolvedThumbColor.withValues(alpha: 80 / 255),
+      thumbGlowRadius:
+          widget.thumbGlowRadius ?? theme?.thumbGlowRadius ?? 30.0,
+      thumbCanPaintOutsideBar: widget.thumbCanPaintOutsideBar ??
+          theme?.thumbCanPaintOutsideBar ??
+          true,
+      timeLabelLocation: resolvedTimeLabelLocation,
+      timeLabelType: widget.timeLabelType ??
+          theme?.timeLabelType ??
+          TimeLabelType.totalTime,
+      timeLabelTextStyle: resolvedTimeLabelTextStyle,
+      timeLabelPadding:
+          widget.timeLabelPadding ?? theme?.timeLabelPadding ?? 0.0,
+      textScaler: resolvedTextScaler,
+    );
+  }
+
+  TextStyle _resolveTimeLabelTextStyle(
+    BuildContext context,
+    TextStyle? themeStyle,
+  ) {
+    TextStyle effectiveStyle = DefaultTextStyle.of(context).style;
+    if (themeStyle != null) {
+      effectiveStyle =
+          themeStyle.inherit ? effectiveStyle.merge(themeStyle) : themeStyle;
+    }
+    if (widget.timeLabelTextStyle != null) {
+      effectiveStyle = widget.timeLabelTextStyle!.inherit
+          ? effectiveStyle.merge(widget.timeLabelTextStyle)
+          : widget.timeLabelTextStyle!;
+    }
+    if (MediaQuery.boldTextOf(context)) {
+      effectiveStyle = effectiveStyle.merge(
+        const TextStyle(fontWeight: FontWeight.bold),
+      );
+    }
+    return effectiveStyle;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final config = _resolveConfig(context);
+    return Actions(
+      actions: _actions,
+      child: Shortcuts(
+        shortcuts: _shortcuts,
+        child: Focus(
+          focusNode: widget.focusNode,
+          autofocus: widget.autofocus,
+          onFocusChange: _handleFocusChange,
+          child: MouseRegion(
+            cursor: SystemMouseCursors.click,
+            onEnter: (_) => _handleHoverHighlight(true),
+            onExit: (_) => _handleHoverHighlight(false),
+            child: Builder(
+              builder: (renderContext) {
+                _renderObjectContext = renderContext;
+                return _ProgressBarRenderObjectWidget(
+                  progress: widget.progress,
+                  total: widget.total,
+                  buffered: widget.buffered ?? Duration.zero,
+                  onSeek: widget.onSeek,
+                  onDragStart: widget.onDragStart,
+                  onDragUpdate: widget.onDragUpdate,
+                  onDragEnd: widget.onDragEnd,
+                  onDraggingChanged: _handleDraggingChanged,
+                  glowAnimation: _glowAnimation,
+                  glowAlphaScale: _glowAlphaScale,
+                  config: config,
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ProgressBarRenderObjectWidget extends LeafRenderObjectWidget {
+  const _ProgressBarRenderObjectWidget({
+    required this.progress,
+    required this.total,
+    required this.buffered,
+    required this.onSeek,
+    required this.onDragStart,
+    required this.onDragUpdate,
+    required this.onDragEnd,
+    required this.onDraggingChanged,
+    required this.glowAnimation,
+    required this.glowAlphaScale,
+    required this.config,
+  });
+
+  final Duration progress;
+  final Duration total;
+  final Duration buffered;
+  final ValueChanged<Duration>? onSeek;
+  final ThumbDragStartCallback? onDragStart;
+  final ThumbDragUpdateCallback? onDragUpdate;
+  final VoidCallback? onDragEnd;
+  final ValueChanged<bool> onDraggingChanged;
+  final Animation<double> glowAnimation;
+  final double glowAlphaScale;
+  final _ResolvedProgressBarConfig config;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) {
+    return _RenderProgressBar(
+      progress: progress,
+      total: total,
+      buffered: buffered,
+      onSeek: onSeek,
+      onDragStart: onDragStart,
+      onDragUpdate: onDragUpdate,
+      onDragEnd: onDragEnd,
+      onDraggingChanged: onDraggingChanged,
+      glowAnimation: glowAnimation,
+      glowAlphaScale: glowAlphaScale,
+      barHeight: config.barHeight,
+      baseBarColor: config.baseBarColor,
+      progressBarColor: config.progressBarColor,
+      bufferedBarColor: config.bufferedBarColor,
+      barCapShape: config.barCapShape,
+      thumbRadius: config.thumbRadius,
+      thumbColor: config.thumbColor,
+      thumbGlowColor: config.thumbGlowColor,
+      thumbGlowRadius: config.thumbGlowRadius,
+      thumbCanPaintOutsideBar: config.thumbCanPaintOutsideBar,
+      timeLabelLocation: config.timeLabelLocation,
+      timeLabelType: config.timeLabelType,
+      timeLabelTextStyle: config.timeLabelTextStyle,
+      timeLabelPadding: config.timeLabelPadding,
+      textScaler: config.textScaler,
+    );
+  }
+
+  @override
+  void updateRenderObject(BuildContext context, RenderObject renderObject) {
+    (renderObject as _RenderProgressBar)
+      ..progress = progress
+      ..total = total
+      ..buffered = buffered
+      ..onSeek = onSeek
+      ..onDragStart = onDragStart
+      ..onDragUpdate = onDragUpdate
+      ..onDragEnd = onDragEnd
+      ..onDraggingChanged = onDraggingChanged
+      ..glowAnimation = glowAnimation
+      ..glowAlphaScale = glowAlphaScale
+      ..barHeight = config.barHeight
+      ..baseBarColor = config.baseBarColor
+      ..progressBarColor = config.progressBarColor
+      ..bufferedBarColor = config.bufferedBarColor
+      ..barCapShape = config.barCapShape
+      ..thumbRadius = config.thumbRadius
+      ..thumbColor = config.thumbColor
+      ..thumbGlowColor = config.thumbGlowColor
+      ..thumbGlowRadius = config.thumbGlowRadius
+      ..thumbCanPaintOutsideBar = config.thumbCanPaintOutsideBar
+      ..timeLabelLocation = config.timeLabelLocation
+      ..timeLabelType = config.timeLabelType
+      ..timeLabelTextStyle = config.timeLabelTextStyle
+      ..timeLabelPadding = config.timeLabelPadding
+      ..textScaler = config.textScaler;
   }
 }
 
@@ -423,6 +651,9 @@ class _RenderProgressBar extends RenderBox {
     ThumbDragStartCallback? onDragStart,
     ThumbDragUpdateCallback? onDragUpdate,
     VoidCallback? onDragEnd,
+    ValueChanged<bool>? onDraggingChanged,
+    required Animation<double> glowAnimation,
+    required double glowAlphaScale,
     required double barHeight,
     required Color baseBarColor,
     required Color progressBarColor,
@@ -444,6 +675,9 @@ class _RenderProgressBar extends RenderBox {
         _onDragStartUserCallback = onDragStart,
         _onDragUpdateUserCallback = onDragUpdate,
         _onDragEndUserCallback = onDragEnd,
+        _onDraggingChanged = onDraggingChanged,
+        _glowAnimation = glowAnimation,
+        _glowAlphaScale = glowAlphaScale,
         _barHeight = barHeight,
         _baseBarColor = baseBarColor,
         _progressBarColor = progressBarColor,
@@ -483,6 +717,55 @@ class _RenderProgressBar extends RenderBox {
   // time as a [progress] update there won't be a conflict.
   bool _userIsDraggingThumb = false;
 
+  ValueChanged<bool>? _onDraggingChanged;
+  set onDraggingChanged(ValueChanged<bool>? value) {
+    _onDraggingChanged = value;
+  }
+
+  Animation<double> get glowAnimation => _glowAnimation;
+  Animation<double> _glowAnimation;
+  set glowAnimation(Animation<double> value) {
+    if (_glowAnimation == value) return;
+    if (attached) {
+      _glowAnimation.removeListener(markNeedsPaint);
+    }
+    _glowAnimation = value;
+    if (attached) {
+      _glowAnimation.addListener(markNeedsPaint);
+    }
+    markNeedsPaint();
+  }
+
+  double get glowAlphaScale => _glowAlphaScale;
+  double _glowAlphaScale;
+  set glowAlphaScale(double value) {
+    if (_glowAlphaScale == value) return;
+    _glowAlphaScale = value;
+    if (_glowAnimation.value > 0.0) {
+      markNeedsPaint();
+    }
+  }
+
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    _glowAnimation.addListener(markNeedsPaint);
+  }
+
+  @override
+  void detach() {
+    _glowAnimation.removeListener(markNeedsPaint);
+    super.detach();
+  }
+
+  @override
+  void dispose() {
+    _onDraggingChanged = null;
+    _drag?.dispose();
+    _drag = null;
+    super.dispose();
+  }
+
   // This padding is always used between the time labels and the progress bar
   // when the time labels are on the sides. Any user defined [timeLabelPadding]
   // is in addition to this.
@@ -493,6 +776,7 @@ class _RenderProgressBar extends RenderBox {
 
   void _onDragStart(DragStartDetails details) {
     _userIsDraggingThumb = true;
+    _onDraggingChanged?.call(true);
     _updateThumbPosition(details.localPosition);
     onDragStart?.call(ThumbDragDetails(
       timeStamp: _currentThumbDuration(),
@@ -517,7 +801,11 @@ class _RenderProgressBar extends RenderBox {
   }
 
   void _finishDrag() {
+    final wasDragging = _userIsDraggingThumb;
     _userIsDraggingThumb = false;
+    if (wasDragging) {
+      _onDraggingChanged?.call(false);
+    }
     markNeedsPaint();
   }
 
@@ -770,7 +1058,7 @@ class _RenderProgressBar extends RenderBox {
   set thumbGlowColor(Color value) {
     if (_thumbGlowColor == value) return;
     _thumbGlowColor = value;
-    if (_userIsDraggingThumb) markNeedsPaint();
+    if (_glowAnimation.value > 0.0) markNeedsPaint();
   }
 
   /// The length of the radius of the pressed-down effect of the moveable thumb.
@@ -780,6 +1068,7 @@ class _RenderProgressBar extends RenderBox {
     if (_thumbGlowRadius == value) return;
     _thumbGlowRadius = value;
     markNeedsLayout();
+    if (_glowAnimation.value > 0.0) markNeedsPaint();
   }
 
   /// Whether the thumb will paint before the start or after the end of the bar.
@@ -1075,9 +1364,12 @@ class _RenderProgressBar extends RenderBox {
       thumbDx = thumbDx.clamp(_thumbRadius, localSize.width - _thumbRadius);
     }
     final center = Offset(thumbDx, localSize.height / 2);
-    if (_userIsDraggingThumb) {
-      final thumbGlowPaint = Paint()..color = thumbGlowColor;
-      canvas.drawCircle(center, thumbGlowRadius, thumbGlowPaint);
+    final glowProgress = _glowAnimation.value;
+    if (glowProgress > 0.0) {
+      final effectiveAlpha = thumbGlowColor.a * _glowAlphaScale * glowProgress;
+      final thumbGlowPaint = Paint()
+        ..color = thumbGlowColor.withValues(alpha: effectiveAlpha);
+      canvas.drawCircle(center, thumbGlowRadius * glowProgress, thumbGlowPaint);
     }
     canvas.drawCircle(center, thumbRadius, thumbPaint);
   }

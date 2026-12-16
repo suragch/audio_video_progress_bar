@@ -1,5 +1,7 @@
 import 'package:audio_video_progress_bar/audio_video_progress_bar.dart';
-import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -443,7 +445,7 @@ void main() {
       final gesture = await tester.startGesture(
         tester.getCenter(find.byType(ProgressBar)),
       );
-      await tester.pump();
+      await tester.pumpAndSettle();
 
       expect(
         find.byType(ProgressBar),
@@ -467,7 +469,7 @@ void main() {
       );
 
       await gesture.up();
-      await tester.pump();
+      await tester.pumpAndSettle();
     });
 
     testWidgets('widget properties override ProgressBarTheme values',
@@ -679,7 +681,7 @@ void main() {
       final gesture = await tester.startGesture(
         tester.getCenter(find.byType(ProgressBar)),
       );
-      await tester.pump();
+      await tester.pumpAndSettle();
 
       expect(
         find.byType(ProgressBar),
@@ -692,7 +694,7 @@ void main() {
       );
 
       await gesture.up();
-      await tester.pump();
+      await tester.pumpAndSettle();
     });
 
     testWidgets(
@@ -838,7 +840,7 @@ void main() {
       final gesture = await tester.startGesture(
         tester.getCenter(find.byType(ProgressBar)),
       );
-      await tester.pump();
+      await tester.pumpAndSettle();
 
       expect(
         find.byType(ProgressBar),
@@ -854,7 +856,7 @@ void main() {
       );
 
       await gesture.up();
-      await tester.pump();
+      await tester.pumpAndSettle();
     });
   });
 
@@ -1161,6 +1163,356 @@ void main() {
       expect(themeDescription, contains('barHeight: 7.0'));
       expect(themeDescription, contains('barCapShape: round'));
       expect(themeDescription, isNot(contains('thumbRadius')));
+
+      final focusNode = FocusNode();
+      addTearDown(focusNode.dispose);
+      final focusedBar = ProgressBar(
+        progress: Duration.zero,
+        total: const Duration(minutes: 5),
+        focusNode: focusNode,
+        autofocus: true,
+      );
+      final focusedBuilder = DiagnosticPropertiesBuilder();
+      focusedBar.debugFillProperties(focusedBuilder);
+      final focusedDescription = focusedBuilder.properties
+          .where((p) => !p.isFiltered(DiagnosticLevel.info))
+          .map((p) => p.toString())
+          .join('\n');
+      expect(focusedDescription, contains('focusNode:'));
+      expect(focusedDescription, contains('autofocus'));
+    });
+  });
+
+  group('thumb glow animation, hover, and focus', () {
+    testWidgets('animates glow radius and opacity when opening and closing on drag',
+        (WidgetTester tester) async {
+      const thumbColor = Color(0xFF0000FF);
+      const glowColor = Color(0x800000FF);
+      await tester.pumpWidget(
+        const Center(
+          child: ProgressBar(
+            progress: Duration(minutes: 1),
+            total: Duration(minutes: 5),
+            thumbColor: thumbColor,
+            thumbGlowColor: glowColor,
+            thumbGlowRadius: 40.0,
+            timeLabelLocation: TimeLabelLocation.none,
+          ),
+        ),
+      );
+
+      // Initially no glow is painted.
+      expect(
+        find.byType(ProgressBar),
+        paints
+          ..line()
+          ..line()
+          ..line()
+          ..circle(radius: 10.0, color: thumbColor),
+      );
+
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.byType(ProgressBar)),
+      );
+      await tester.pump();
+
+      // At t = 0, the opening animation has not yet expanded the glow.
+      expect(
+        find.byType(ProgressBar),
+        paints
+          ..line()
+          ..line()
+          ..line()
+          ..circle(radius: 10.0, color: thumbColor),
+      );
+
+      // Midpoint of the 100ms fastOutSlowIn opening animation.
+      await tester.pump(const Duration(milliseconds: 50));
+      final midT = Curves.fastOutSlowIn.transform(0.5);
+      expect(
+        find.byType(ProgressBar),
+        paints
+          ..line()
+          ..line()
+          ..line()
+          ..circle(
+            radius: 40.0 * midT,
+            color: glowColor.withValues(alpha: glowColor.a * midT),
+          )
+          ..circle(radius: 10.0, color: thumbColor),
+      );
+
+      // Complete the opening animation.
+      await tester.pumpAndSettle();
+      expect(
+        find.byType(ProgressBar),
+        paints
+          ..line()
+          ..line()
+          ..line()
+          ..circle(radius: 40.0, color: glowColor)
+          ..circle(radius: 10.0, color: thumbColor),
+      );
+
+      // Releasing animates the glow closed rather than snapping off immediately.
+      await gesture.up();
+      await tester.pump();
+      expect(
+        find.byType(ProgressBar),
+        paints
+          ..line()
+          ..line()
+          ..line()
+          ..circle(radius: 40.0, color: glowColor)
+          ..circle(radius: 10.0, color: thumbColor),
+      );
+
+      await tester.pump(const Duration(milliseconds: 50));
+      final closingMidT = Curves.fastOutSlowIn.transform(0.5);
+      expect(
+        find.byType(ProgressBar),
+        paints
+          ..line()
+          ..line()
+          ..line()
+          ..circle(
+            radius: 40.0 * closingMidT,
+            color: glowColor.withValues(alpha: glowColor.a * closingMidT),
+          )
+          ..circle(radius: 10.0, color: thumbColor),
+      );
+
+      await tester.pumpAndSettle();
+      expect(
+        find.byType(ProgressBar),
+        paints
+          ..line()
+          ..line()
+          ..line()
+          ..circle(radius: 10.0, color: thumbColor),
+      );
+    });
+
+    testWidgets(
+        'hover shows click cursor and scales glow opacity to 50%, upgrading to 100% on drag',
+        (WidgetTester tester) async {
+      const thumbColor = Color(0xFF0000FF);
+      const glowColor = Color(0x800000FF);
+      await tester.pumpWidget(
+        const Align(
+          alignment: Alignment.topLeft,
+          child: SizedBox(
+            width: 300,
+            child: ProgressBar(
+              progress: Duration(minutes: 1),
+              total: Duration(minutes: 5),
+              thumbColor: thumbColor,
+              thumbGlowColor: glowColor,
+              thumbGlowRadius: 30.0,
+              timeLabelLocation: TimeLabelLocation.none,
+            ),
+          ),
+        ),
+      );
+
+      final hoverGesture =
+          await tester.createGesture(kind: PointerDeviceKind.mouse);
+      addTearDown(hoverGesture.removePointer);
+      await hoverGesture.addPointer(location: const Offset(500, 500));
+      await tester.pump();
+
+      await hoverGesture.moveTo(tester.getCenter(find.byType(ProgressBar)));
+      await tester.pumpAndSettle();
+
+      expect(
+        RendererBinding.instance.mouseTracker.debugDeviceActiveCursor(1),
+        SystemMouseCursors.click,
+      );
+      expect(
+        find.byType(ProgressBar),
+        paints
+          ..line()
+          ..line()
+          ..line()
+          ..circle(
+            radius: 30.0,
+            color: glowColor.withValues(alpha: glowColor.a * 0.5),
+          )
+          ..circle(radius: 10.0, color: thumbColor),
+      );
+
+      // Pressing while hovered upgrades glow to full opacity.
+      await hoverGesture.down(tester.getCenter(find.byType(ProgressBar)));
+      await tester.pumpAndSettle();
+      expect(
+        find.byType(ProgressBar),
+        paints
+          ..line()
+          ..line()
+          ..line()
+          ..circle(radius: 30.0, color: glowColor)
+          ..circle(radius: 10.0, color: thumbColor),
+      );
+
+      // Releasing while still hovered returns to 50% opacity.
+      await hoverGesture.up();
+      await tester.pumpAndSettle();
+      expect(
+        find.byType(ProgressBar),
+        paints
+          ..line()
+          ..line()
+          ..line()
+          ..circle(
+            radius: 30.0,
+            color: glowColor.withValues(alpha: glowColor.a * 0.5),
+          )
+          ..circle(radius: 10.0, color: thumbColor),
+      );
+
+      // Moving mouse out fades out from 50% opacity rather than snapping to 100%.
+      await hoverGesture.moveTo(const Offset(500, 500));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+      final closingMidT = Curves.fastOutSlowIn.transform(0.5);
+      expect(
+        find.byType(ProgressBar),
+        paints
+          ..line()
+          ..line()
+          ..line()
+          ..circle(
+            radius: 30.0 * closingMidT,
+            color: glowColor.withValues(alpha: glowColor.a * 0.5 * closingMidT),
+          )
+          ..circle(radius: 10.0, color: thumbColor),
+      );
+
+      await tester.pumpAndSettle();
+      expect(
+        find.byType(ProgressBar),
+        paints
+          ..line()
+          ..line()
+          ..line()
+          ..circle(radius: 10.0, color: thumbColor),
+      );
+    });
+
+    testWidgets('focus opens glow at full opacity and supports arrow key seeking',
+        (WidgetTester tester) async {
+      const thumbColor = Color(0xFF0000FF);
+      const glowColor = Color(0x800000FF);
+      final focusNode = FocusNode();
+      addTearDown(focusNode.dispose);
+      final sought = <Duration>[];
+
+      await tester.pumpWidget(
+        Center(
+          child: ProgressBar(
+            progress: const Duration(seconds: 50),
+            total: const Duration(seconds: 100),
+            thumbColor: thumbColor,
+            thumbGlowColor: glowColor,
+            thumbGlowRadius: 30.0,
+            timeLabelLocation: TimeLabelLocation.none,
+            focusNode: focusNode,
+            onSeek: sought.add,
+          ),
+        ),
+      );
+
+      focusNode.requestFocus();
+      await tester.pumpAndSettle();
+
+      expect(focusNode.hasFocus, isTrue);
+      expect(
+        find.byType(ProgressBar),
+        paints
+          ..line()
+          ..line()
+          ..line()
+          ..circle(radius: 30.0, color: glowColor)
+          ..circle(radius: 10.0, color: thumbColor),
+      );
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pump();
+
+      expect(sought, <Duration>[
+        const Duration(seconds: 55),
+        const Duration(seconds: 60),
+        const Duration(seconds: 55),
+        const Duration(seconds: 50),
+      ]);
+
+      focusNode.unfocus();
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byType(ProgressBar),
+        paints
+          ..line()
+          ..line()
+          ..line()
+          ..circle(radius: 10.0, color: thumbColor),
+      );
+    });
+
+    testWidgets('autofocus opens thumb glow on mount',
+        (WidgetTester tester) async {
+      const thumbColor = Color(0xFF0000FF);
+      const glowColor = Color(0x800000FF);
+
+      await tester.pumpWidget(
+        const Center(
+          child: ProgressBar(
+            progress: Duration(minutes: 1),
+            total: Duration(minutes: 5),
+            thumbColor: thumbColor,
+            thumbGlowColor: glowColor,
+            thumbGlowRadius: 30.0,
+            timeLabelLocation: TimeLabelLocation.none,
+            autofocus: true,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byType(ProgressBar),
+        paints
+          ..line()
+          ..line()
+          ..line()
+          ..circle(radius: 30.0, color: glowColor)
+          ..circle(radius: 10.0, color: thumbColor),
+      );
+    });
+
+    testWidgets('unmounting while dragging disposes cleanly without errors',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(
+        const Center(
+          child: ProgressBar(
+            progress: Duration(minutes: 1),
+            total: Duration(minutes: 5),
+            timeLabelLocation: TimeLabelLocation.none,
+          ),
+        ),
+      );
+
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.byType(ProgressBar)),
+      );
+      await tester.pump(const Duration(milliseconds: 50));
+
+      await tester.pumpWidget(const SizedBox());
+      await gesture.up();
+      await tester.pumpAndSettle();
     });
   });
 }

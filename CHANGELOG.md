@@ -1,4 +1,4 @@
-## [3.0.0] - December 15, 2026
+## [3.0.0] - December 16, 2026
 
 - **Breaking**: Remove `package:flutter/material.dart` dependency in favor of `package:flutter/widgets.dart`.
 - **Breaking**: Make visual styling fields on `ProgressBar` nullable (`barHeight`, `barCapShape`, `thumbRadius`, `thumbGlowRadius`, `thumbCanPaintOutsideBar`, `timeLabelPadding`) so omitted values defer to `ProgressBarTheme`.
@@ -6,6 +6,8 @@
 - **Breaking**: Bump minimum constraints to Dart `^3.6.0` and Flutter `>=3.27.0`.
 - Automatically adopt ambient primary color from `DefaultSelectionStyle.of(context).cursorColor` (works out of the box with `MaterialApp` and `CupertinoApp`), falling back to `Color(0xFF2196F3)`.
 - Add `ProgressBarTheme` (`of`, `maybeOf`, `merge`) and `ProgressBarThemeData` (`copyWith`, `merge`, `lerp`, `Diagnosticable`).
+- Animate the thumb glow radius and opacity when opening and closing (`100ms`, `Curves.fastOutSlowIn`), triggered by drag, mouse hover (at 50% opacity with `SystemMouseCursors.click`), and keyboard focus.
+- Add keyboard focus and seeking support (`focusNode`, `autofocus`, and arrow keys to seek by 5%).
 - Replace deprecated `withOpacity` calls with `withValues(alpha: ...)`.
 
 ## [2.0.3] - May 22, 2024
