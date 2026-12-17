@@ -280,6 +280,23 @@ ProgressBar(
 
 ![](./supplemental/value_indicator_verse.png)
 
+### Expanded Touch Target
+
+Thin bars and small thumbs can be hard to tap or drag on touchscreens. Set `minInteractiveHeight` (on `ProgressBar` or via `ProgressBarThemeData`) to expand the vertical hit area around the track without changing `barHeight`, `thumbRadius`, `timeLabelPadding` spacing, or value indicator positioning:
+
+```dart
+ProgressBar(
+  progress: progress,
+  total: total,
+  barHeight: 4.0,
+  thumbRadius: 4.0,
+  minInteractiveHeight: 48.0,
+  onSeek: _player.seek,
+)
+```
+
+> **Note:** Because `ProgressBar` eagerly claims pointer-down events for horizontal dragging, setting a large `minInteractiveHeight` inside a vertical scrollable (such as a `ListView`) increases the vertical band that captures gestures instead of scrolling.
+
 ## Notes
 
 If you're interested in how this widget was made, check out the article [Creating a Flutter widget from scratch](https://suragch.medium.com/creating-a-flutter-widget-from-scratch-a9c01c47c630).

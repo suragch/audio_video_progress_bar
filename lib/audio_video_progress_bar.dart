@@ -53,11 +53,17 @@ class ProgressBar extends StatefulWidget {
     this.valueIndicatorBuilder,
     this.valueIndicatorShowMode,
     this.valueIndicatorOffset,
+    this.minInteractiveHeight,
     this.focusNode,
     this.autofocus = false,
   })  : assert(barHeight == null || barHeight >= 0),
         assert(thumbRadius == null || thumbRadius >= 0),
-        assert(thumbGlowRadius == null || thumbGlowRadius >= 0);
+        assert(thumbGlowRadius == null || thumbGlowRadius >= 0),
+        assert(
+          minInteractiveHeight == null ||
+              (minInteractiveHeight >= 0 &&
+                  minInteractiveHeight < double.infinity),
+        );
 
   /// The elapsed playing time of the media.
   ///
@@ -276,6 +282,31 @@ class ProgressBar extends StatefulWidget {
   /// `const Offset(0, -8)`.
   final Offset? valueIndicatorOffset;
 
+  /// The minimum vertical hit-target height around the progress bar track.
+  ///
+  /// Use this to give thin bars or small thumbs a larger tappable and draggable
+  /// area without changing [barHeight], [thumbRadius], or value indicator
+  /// positioning.
+  ///
+  /// For [TimeLabelLocation.above] and [TimeLabelLocation.below], extra
+  /// interactive height is added symmetrically around the bar center without
+  /// increasing the visual gap between the bar and its time labels.
+  ///
+  /// This minimum height is preserved even when the bar is non-interactive
+  /// (all interaction callbacks are `null`) so toggling interactivity does not
+  /// cause layout jumps. Pass `0.0` explicitly for a compact read-only bar
+  /// inside a themed subtree.
+  ///
+  /// Note that because [ProgressBar] eagerly accepts pointer-down events for
+  /// horizontal dragging, setting a large [minInteractiveHeight] inside a
+  /// vertical scrollable (such as a `ListView`) increases the vertical band
+  /// that captures gestures instead of scrolling.
+  ///
+  /// Must be non-negative and finite when non-null. Defaults to
+  /// [ProgressBarThemeData.minInteractiveHeight] or `0.0` (the widget's
+  /// natural visual height).
+  final double? minInteractiveHeight;
+
   /// An optional focus node to use for keyboard focus on this widget.
   ///
   /// If omitted, an internal focus node is managed automatically.
@@ -372,6 +403,8 @@ class ProgressBar extends StatefulWidget {
         defaultValue: null));
     properties.add(DiagnosticsProperty<Offset>(
         'valueIndicatorOffset', valueIndicatorOffset,
+        defaultValue: null));
+    properties.add(DoubleProperty('minInteractiveHeight', minInteractiveHeight,
         defaultValue: null));
     properties.add(DiagnosticsProperty<FocusNode>('focusNode', focusNode,
         defaultValue: null));
@@ -848,6 +881,8 @@ class _ProgressBarState extends State<ProgressBar>
       valueIndicatorOffset: widget.valueIndicatorOffset ??
           theme?.valueIndicatorOffset ??
           const Offset(0, -8),
+      minInteractiveHeight:
+          widget.minInteractiveHeight ?? theme?.minInteractiveHeight ?? 0.0,
     );
   }
 
@@ -1185,6 +1220,7 @@ class _ProgressBarRenderObjectWidget
       thumbCanPaintOutsideBar: config.thumbCanPaintOutsideBar,
       timeLabelLocation: config.timeLabelLocation,
       timeLabelPadding: config.timeLabelPadding,
+      minInteractiveHeight: config.minInteractiveHeight,
     );
   }
 
@@ -1218,7 +1254,8 @@ class _ProgressBarRenderObjectWidget
       ..thumbGlowRadius = config.thumbGlowRadius
       ..thumbCanPaintOutsideBar = config.thumbCanPaintOutsideBar
       ..timeLabelLocation = config.timeLabelLocation
-      ..timeLabelPadding = config.timeLabelPadding;
+      ..timeLabelPadding = config.timeLabelPadding
+      ..minInteractiveHeight = config.minInteractiveHeight;
   }
 }
 
@@ -1291,6 +1328,7 @@ class _RenderProgressBar extends RenderBox
     required bool thumbCanPaintOutsideBar,
     required TimeLabelLocation timeLabelLocation,
     required double timeLabelPadding,
+    required double minInteractiveHeight,
   })  : _total = total.isNegative ? Duration.zero : total,
         _interactive = interactive,
         _onSeek = onSeek,
@@ -1313,7 +1351,8 @@ class _RenderProgressBar extends RenderBox
         _thumbGlowRadius = thumbGlowRadius,
         _thumbCanPaintOutsideBar = thumbCanPaintOutsideBar,
         _timeLabelLocation = timeLabelLocation,
-        _timeLabelPadding = timeLabelPadding {
+        _timeLabelPadding = timeLabelPadding,
+        _minInteractiveHeight = minInteractiveHeight {
     _buffered = _clampDuration(buffered);
     _drag = _EagerHorizontalDragGestureRecognizer()
       ..onStart = _onDragStart
@@ -1696,6 +1735,15 @@ class _RenderProgressBar extends RenderBox
     markNeedsLayout();
   }
 
+  /// The minimum vertical hit-target height around the progress bar track.
+  double get minInteractiveHeight => _minInteractiveHeight;
+  double _minInteractiveHeight;
+  set minInteractiveHeight(double value) {
+    if (_minInteractiveHeight == value) return;
+    _minInteractiveHeight = value;
+    markNeedsLayout();
+  }
+
   // The smallest that this widget would ever want to be.
   static const _minDesiredWidth = 100.0;
 
@@ -1757,19 +1805,23 @@ class _RenderProgressBar extends RenderBox
     required double leftHeight,
     required double rightHeight,
   }) {
-    final barAreaHeight = max(thumbHeight, _barHeight);
+    final visualBarHeight = max(thumbHeight, _barHeight);
+    final interactiveBandHeight = max(visualBarHeight, _minInteractiveHeight);
+    final halfOverhang = (interactiveBandHeight - visualBarHeight) / 2;
     switch (_timeLabelLocation) {
       case TimeLabelLocation.above:
       case TimeLabelLocation.below:
-        return barAreaHeight + max(leftHeight, rightHeight) + _timeLabelPadding;
+        final labelsHeight = max(leftHeight, rightHeight);
+        final labelExtent = max(0.0, labelsHeight + _timeLabelPadding);
+        return halfOverhang + visualBarHeight + max(halfOverhang, labelExtent);
       case TimeLabelLocation.sides:
-        return max(barAreaHeight, max(leftHeight, rightHeight));
+        return max(interactiveBandHeight, max(leftHeight, rightHeight));
       case TimeLabelLocation.left:
-        return max(barAreaHeight, leftHeight);
+        return max(interactiveBandHeight, leftHeight);
       case TimeLabelLocation.right:
-        return max(barAreaHeight, rightHeight);
+        return max(interactiveBandHeight, rightHeight);
       case TimeLabelLocation.none:
-        return barAreaHeight;
+        return interactiveBandHeight;
     }
   }
 
@@ -1803,7 +1855,9 @@ class _RenderProgressBar extends RenderBox
     required Size leftSize,
     required Size rightSize,
   }) {
-    final barAreaHeight = max(thumbSize.height, _barHeight);
+    final visualBarHeight = max(thumbSize.height, _barHeight);
+    final interactiveBandHeight = max(visualBarHeight, _minInteractiveHeight);
+    final halfOverhang = (interactiveBandHeight - visualBarHeight) / 2;
     final defaultSidePadding =
         _thumbCanPaintOutsideBar ? (thumbSize.width / 2) + 5.0 : 5.0;
     final sideGap = defaultSidePadding + _timeLabelPadding;
@@ -1811,22 +1865,49 @@ class _RenderProgressBar extends RenderBox
     switch (_timeLabelLocation) {
       case TimeLabelLocation.above:
         final labelsHeight = max(leftSize.height, rightSize.height);
+        final labelExtent = max(0.0, labelsHeight + _timeLabelPadding);
+        final desiredHeight =
+            max(halfOverhang, labelExtent) + visualBarHeight + halfOverhang;
+        final effectiveHeight = min(layoutSize.height, desiredHeight);
+        final maxBottomPad =
+            max(0.0, effectiveHeight - visualBarHeight - labelExtent);
+        final idealBottomPad =
+            min(halfOverhang, (effectiveHeight - visualBarHeight) / 2);
+        final resolvedBottomPad = max(0.0, min(idealBottomPad, maxBottomPad));
+        final resolvedBarTop = max(
+          labelExtent,
+          effectiveHeight - visualBarHeight - resolvedBottomPad,
+        );
+        final resolvedLabelsTop =
+            resolvedBarTop - _timeLabelPadding - labelsHeight;
         return _ProgressBarGeometry(
-          barOrigin: Offset(0.0, labelsHeight + _timeLabelPadding),
-          barSize: Size(layoutSize.width, barAreaHeight),
+          barOrigin: Offset(0.0, resolvedBarTop),
+          barSize: Size(layoutSize.width, visualBarHeight),
           thumbSize: thumbSize,
-          leftLabelOrigin: Offset(0.0, (labelsHeight - leftSize.height) / 2),
+          leftLabelOrigin: Offset(
+            0.0,
+            resolvedLabelsTop + (labelsHeight - leftSize.height) / 2,
+          ),
           rightLabelOrigin: Offset(
             max(0.0, layoutSize.width - rightSize.width),
-            (labelsHeight - rightSize.height) / 2,
+            resolvedLabelsTop + (labelsHeight - rightSize.height) / 2,
           ),
         );
       case TimeLabelLocation.below:
         final labelsHeight = max(leftSize.height, rightSize.height);
-        final labelDy = barAreaHeight + _timeLabelPadding;
+        final labelExtent = max(0.0, labelsHeight + _timeLabelPadding);
+        final desiredHeight =
+            halfOverhang + visualBarHeight + max(halfOverhang, labelExtent);
+        final effectiveHeight = min(layoutSize.height, desiredHeight);
+        final maxTopPad =
+            max(0.0, effectiveHeight - visualBarHeight - labelExtent);
+        final idealTopPad =
+            min(halfOverhang, (effectiveHeight - visualBarHeight) / 2);
+        final resolvedTopPad = max(0.0, min(idealTopPad, maxTopPad));
+        final labelDy = resolvedTopPad + visualBarHeight + _timeLabelPadding;
         return _ProgressBarGeometry(
-          barOrigin: Offset.zero,
-          barSize: Size(layoutSize.width, barAreaHeight),
+          barOrigin: Offset(0.0, resolvedTopPad),
+          barSize: Size(layoutSize.width, visualBarHeight),
           thumbSize: thumbSize,
           leftLabelOrigin:
               Offset(0.0, labelDy + (labelsHeight - leftSize.height) / 2),
@@ -1842,8 +1923,8 @@ class _RenderProgressBar extends RenderBox
           layoutSize.width - leftSize.width - rightSize.width - 2 * sideGap,
         );
         return _ProgressBarGeometry(
-          barOrigin: Offset(barDx, (layoutSize.height - barAreaHeight) / 2),
-          barSize: Size(barWidth, barAreaHeight),
+          barOrigin: Offset(barDx, (layoutSize.height - visualBarHeight) / 2),
+          barSize: Size(barWidth, visualBarHeight),
           thumbSize: thumbSize,
           leftLabelOrigin:
               Offset(0.0, (layoutSize.height - leftSize.height) / 2),
@@ -1856,8 +1937,8 @@ class _RenderProgressBar extends RenderBox
         final barDx = leftSize.width + sideGap;
         final barWidth = max(0.0, layoutSize.width - barDx);
         return _ProgressBarGeometry(
-          barOrigin: Offset(barDx, (layoutSize.height - barAreaHeight) / 2),
-          barSize: Size(barWidth, barAreaHeight),
+          barOrigin: Offset(barDx, (layoutSize.height - visualBarHeight) / 2),
+          barSize: Size(barWidth, visualBarHeight),
           thumbSize: thumbSize,
           leftLabelOrigin:
               Offset(0.0, (layoutSize.height - leftSize.height) / 2),
@@ -1866,8 +1947,8 @@ class _RenderProgressBar extends RenderBox
       case TimeLabelLocation.right:
         final barWidth = max(0.0, layoutSize.width - rightSize.width - sideGap);
         return _ProgressBarGeometry(
-          barOrigin: Offset(0.0, (layoutSize.height - barAreaHeight) / 2),
-          barSize: Size(barWidth, barAreaHeight),
+          barOrigin: Offset(0.0, (layoutSize.height - visualBarHeight) / 2),
+          barSize: Size(barWidth, visualBarHeight),
           thumbSize: thumbSize,
           leftLabelOrigin: Offset.zero,
           rightLabelOrigin: Offset(
@@ -1877,8 +1958,8 @@ class _RenderProgressBar extends RenderBox
         );
       case TimeLabelLocation.none:
         return _ProgressBarGeometry(
-          barOrigin: Offset(0.0, (layoutSize.height - barAreaHeight) / 2),
-          barSize: Size(layoutSize.width, barAreaHeight),
+          barOrigin: Offset(0.0, (layoutSize.height - visualBarHeight) / 2),
+          barSize: Size(layoutSize.width, visualBarHeight),
           thumbSize: thumbSize,
           leftLabelOrigin: Offset.zero,
           rightLabelOrigin: Offset.zero,
@@ -2211,6 +2292,7 @@ class _ResolvedProgressBarConfig {
     required this.timeLabelPadding,
     required this.valueIndicatorShowMode,
     required this.valueIndicatorOffset,
+    required this.minInteractiveHeight,
   });
 
   final double barHeight;
@@ -2228,4 +2310,5 @@ class _ResolvedProgressBarConfig {
   final double timeLabelPadding;
   final ValueIndicatorShowMode valueIndicatorShowMode;
   final Offset valueIndicatorOffset;
+  final double minInteractiveHeight;
 }

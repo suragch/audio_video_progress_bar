@@ -50,6 +50,7 @@ void main() {
           valueIndicatorBuilder: (context, details) => Text(details.text),
           valueIndicatorShowMode: ValueIndicatorShowMode.onActive,
           valueIndicatorOffset: const Offset(0, -12),
+          minInteractiveHeight: 48.0,
         ),
       ),
     );
@@ -81,6 +82,7 @@ void main() {
     expect(progressBar.valueIndicatorBuilder, isNotNull);
     expect(progressBar.valueIndicatorShowMode, ValueIndicatorShowMode.onActive);
     expect(progressBar.valueIndicatorOffset, const Offset(0, -12));
+    expect(progressBar.minInteractiveHeight, 48.0);
   });
 
   testWidgets('TimeLabelLocation.below size correct',
@@ -990,6 +992,7 @@ void main() {
         timeLabelPadding: 8.0,
         valueIndicatorShowMode: ValueIndicatorShowMode.onActive,
         valueIndicatorOffset: Offset(2, -12),
+        minInteractiveHeight: 48.0,
       );
       const same = ProgressBarThemeData(
         barHeight: 6.0,
@@ -1007,6 +1010,7 @@ void main() {
         timeLabelPadding: 8.0,
         valueIndicatorShowMode: ValueIndicatorShowMode.onActive,
         valueIndicatorOffset: Offset(2, -12),
+        minInteractiveHeight: 48.0,
       );
       expect(data, same);
       expect(data.hashCode, same.hashCode);
@@ -1016,6 +1020,7 @@ void main() {
         thumbRadius: 14.0,
         valueIndicatorShowMode: ValueIndicatorShowMode.always,
         valueIndicatorOffset: const Offset(0, -16),
+        minInteractiveHeight: 44.0,
       );
       expect(updated.barHeight, 8.0);
       expect(updated.thumbRadius, 14.0);
@@ -1023,7 +1028,9 @@ void main() {
       expect(updated.barCapShape, BarCapShape.square);
       expect(updated.valueIndicatorShowMode, ValueIndicatorShowMode.always);
       expect(updated.valueIndicatorOffset, const Offset(0, -16));
+      expect(updated.minInteractiveHeight, 44.0);
       expect(updated == data, isFalse);
+      expect(data.copyWith(minInteractiveHeight: 44.0) == data, isFalse);
     });
 
     test('merge handles null, overrides, TextStyle merge, and inherit: false',
@@ -1031,6 +1038,7 @@ void main() {
       const base = ProgressBarThemeData(
         barHeight: 5.0,
         progressBarColor: Color(0xFF111111),
+        minInteractiveHeight: 48.0,
         timeLabelTextStyle: TextStyle(
           fontFamily: 'Roboto',
           fontSize: 12.0,
@@ -1050,9 +1058,15 @@ void main() {
       expect(merged.barHeight, 10.0);
       expect(merged.thumbRadius, 15.0);
       expect(merged.progressBarColor, const Color(0xFF111111));
+      expect(merged.minInteractiveHeight, 48.0);
       expect(merged.timeLabelTextStyle?.fontFamily, 'Roboto');
       expect(merged.timeLabelTextStyle?.fontSize, 18.0);
       expect(merged.timeLabelTextStyle?.color, const Color(0xFFAAAAAA));
+
+      final overriddenHeight = base.merge(
+        const ProgressBarThemeData(minInteractiveHeight: 32.0),
+      );
+      expect(overriddenHeight.minInteractiveHeight, 32.0);
 
       final replacedStyle = base.merge(
         const ProgressBarThemeData(
@@ -1082,6 +1096,7 @@ void main() {
         timeLabelPadding: 0.0,
         valueIndicatorShowMode: ValueIndicatorShowMode.onDrag,
         valueIndicatorOffset: Offset(0, -10),
+        minInteractiveHeight: 20.0,
       );
       const b = ProgressBarThemeData(
         barHeight: 12.0,
@@ -1099,6 +1114,7 @@ void main() {
         timeLabelPadding: 10.0,
         valueIndicatorShowMode: ValueIndicatorShowMode.always,
         valueIndicatorOffset: Offset(10, -20),
+        minInteractiveHeight: 60.0,
       );
 
       expect(ProgressBarThemeData.lerp(null, null, 0.5), isNull);
@@ -1109,6 +1125,7 @@ void main() {
       expect(atZero.barCapShape, BarCapShape.round);
       expect(atZero.thumbCanPaintOutsideBar, isTrue);
       expect(atZero.valueIndicatorOffset, const Offset(0, -10));
+      expect(atZero.minInteractiveHeight, 20.0);
 
       final atQuarter = ProgressBarThemeData.lerp(a, b, 0.25)!;
       expect(atQuarter.barHeight, 6.0);
@@ -1120,6 +1137,7 @@ void main() {
       expect(atQuarter.timeLabelLocation, TimeLabelLocation.above);
       expect(atQuarter.valueIndicatorShowMode, ValueIndicatorShowMode.onDrag);
       expect(atQuarter.valueIndicatorOffset, const Offset(2.5, -12.5));
+      expect(atQuarter.minInteractiveHeight, 30.0);
 
       final atHalf = ProgressBarThemeData.lerp(a, b, 0.5)!;
       expect(atHalf.barHeight, 8.0);
@@ -1128,18 +1146,22 @@ void main() {
       expect(atHalf.timeLabelLocation, TimeLabelLocation.sides);
       expect(atHalf.valueIndicatorShowMode, ValueIndicatorShowMode.always);
       expect(atHalf.valueIndicatorOffset, const Offset(5.0, -15.0));
+      expect(atHalf.minInteractiveHeight, 40.0);
 
       final atOne = ProgressBarThemeData.lerp(a, b, 1.0)!;
       expect(atOne.barHeight, 12.0);
       expect(atOne.progressBarColor, const Color(0xFFFFFFFF));
+      expect(atOne.minInteractiveHeight, 60.0);
 
       final fromNull = ProgressBarThemeData.lerp(null, b, 0.5)!;
       expect(fromNull.barHeight, 6.0);
       expect(fromNull.barCapShape, BarCapShape.square);
+      expect(fromNull.minInteractiveHeight, 30.0);
 
       final toNull = ProgressBarThemeData.lerp(a, null, 0.25)!;
       expect(toNull.barHeight, 3.0);
       expect(toNull.barCapShape, BarCapShape.round);
+      expect(toNull.minInteractiveHeight, 15.0);
     });
 
     test('debugFillProperties formats ProgressBar and ProgressBarThemeData',
@@ -1162,6 +1184,7 @@ void main() {
       expect(emptyNames, isNot(contains('thumb')));
       expect(emptyNames, isNot(contains('valueIndicatorShowMode')));
       expect(emptyNames, isNot(contains('valueIndicatorOffset')));
+      expect(emptyNames, isNot(contains('minInteractiveHeight')));
 
       final styledBar = ProgressBar(
         progress: Duration.zero,
@@ -1176,6 +1199,7 @@ void main() {
         valueIndicatorBuilder: (context, details) => Text(details.text),
         valueIndicatorShowMode: ValueIndicatorShowMode.onActive,
         valueIndicatorOffset: const Offset(0, -12),
+        minInteractiveHeight: 48.0,
       );
       final styledBuilder = DiagnosticPropertiesBuilder();
       styledBar.debugFillProperties(styledBuilder);
@@ -1193,6 +1217,7 @@ void main() {
       expect(styledDescription, contains('valueIndicatorShowMode: onActive'));
       expect(styledDescription,
           contains('valueIndicatorOffset: Offset(0.0, -12.0)'));
+      expect(styledDescription, contains('minInteractiveHeight: 48.0'));
 
       const theme = ProgressBarTheme(
         data: ProgressBarThemeData(
@@ -1200,6 +1225,7 @@ void main() {
           barCapShape: BarCapShape.round,
           valueIndicatorShowMode: ValueIndicatorShowMode.always,
           valueIndicatorOffset: Offset(0, -16),
+          minInteractiveHeight: 44.0,
         ),
         child: SizedBox(),
       );
@@ -1212,6 +1238,7 @@ void main() {
       expect(themeDescription, contains('barHeight: 7.0'));
       expect(themeDescription, contains('barCapShape: round'));
       expect(themeDescription, contains('valueIndicatorShowMode: always'));
+      expect(themeDescription, contains('minInteractiveHeight: 44.0'));
       expect(themeDescription,
           contains('valueIndicatorOffset: Offset(0.0, -16.0)'));
       expect(themeDescription, isNot(contains('thumbRadius')));
@@ -2895,6 +2922,929 @@ void main() {
           thumbRadius: 0.0,
           thumbGlowRadius: 0.0,
         ).thumbGlowRadius,
+        0.0,
+      );
+    });
+  });
+
+  group('Expanded hit area (minInteractiveHeight)', () {
+    testWidgets(
+        'TimeLabelLocation.none expands height while keeping bar/thumb centered and draggable near top and bottom edges',
+        (WidgetTester tester) async {
+      ThumbDragDetails? startDetails;
+      ThumbDragDetails? lastUpdateDetails;
+      var dragEndCount = 0;
+      Duration? seekDuration;
+
+      await tester.pumpWidget(
+        Align(
+          alignment: Alignment.topLeft,
+          child: SizedBox(
+            width: 204,
+            child: ProgressBar(
+              progress: Duration.zero,
+              total: const Duration(seconds: 100),
+              barHeight: 4.0,
+              thumbRadius: 4.0,
+              minInteractiveHeight: 48.0,
+              timeLabelLocation: TimeLabelLocation.none,
+              onDragStart: (d) => startDetails = d,
+              onDragUpdate: (d) => lastUpdateDetails = d,
+              onDragEnd: () => dragEndCount++,
+              onSeek: (d) => seekDuration = d,
+            ),
+          ),
+        ),
+      );
+
+      final barSize = tester.getSize(find.byType(ProgressBar));
+      expect(barSize, const Size(204.0, 48.0));
+
+      // Painted bar is translated to barOrigin.dy = 20.0 and centered in visualBarHeight = 8.0 (y = 24.0).
+      expect(
+        find.byType(ProgressBar),
+        paints
+          ..save()
+          ..translate(x: 0.0, y: 20.0)
+          ..line(
+            p1: const Offset(2.0, 4.0),
+            p2: const Offset(202.0, 4.0),
+            strokeWidth: 4.0,
+          )
+          ..line()
+          ..line()
+          ..circle(x: 2.0, y: 4.0, radius: 4.0)
+          ..restore(),
+      );
+
+      // Drag near the top edge (y = 2, 22px above bar center).
+      final topDrag = await tester.startGesture(const Offset(52.0, 2.0));
+      await tester.pump();
+      expect(startDetails?.progress, const Duration(seconds: 25));
+      await topDrag.moveTo(const Offset(102.0, 2.0));
+      await tester.pump();
+      expect(lastUpdateDetails?.progress, const Duration(seconds: 50));
+      await topDrag.up();
+      await tester.pump();
+      expect(dragEndCount, 1);
+      expect(seekDuration, const Duration(seconds: 50));
+
+      // Drag near the bottom edge (y = 46, 22px below bar center).
+      final bottomDrag = await tester.startGesture(const Offset(152.0, 46.0));
+      await tester.pump();
+      expect(startDetails?.progress, const Duration(seconds: 75));
+      await bottomDrag.moveTo(const Offset(202.0, 46.0));
+      await tester.pump();
+      expect(lastUpdateDetails?.progress, const Duration(seconds: 100));
+      await bottomDrag.up();
+      await tester.pump();
+      expect(dragEndCount, 2);
+      expect(seekDuration, const Duration(seconds: 100));
+    });
+
+    testWidgets(
+        'TimeLabelLocation.sides, left, and right expand height and center bar/labels',
+        (WidgetTester tester) async {
+      for (final location in const [
+        TimeLabelLocation.sides,
+        TimeLabelLocation.left,
+        TimeLabelLocation.right,
+      ]) {
+        await tester.pumpWidget(
+          Directionality(
+            textDirection: TextDirection.ltr,
+            child: Align(
+              alignment: Alignment.topLeft,
+              child: SizedBox(
+                width: 300,
+                child: ProgressBar(
+                  progress: const Duration(seconds: 20),
+                  total: const Duration(seconds: 100),
+                  barHeight: 4.0,
+                  thumbRadius: 4.0,
+                  minInteractiveHeight: 48.0,
+                  timeLabelLocation: location,
+                  leftTimeLabelBuilder: (_, __) =>
+                      const SizedBox(key: Key('left'), width: 30, height: 12),
+                  rightTimeLabelBuilder: (_, __) =>
+                      const SizedBox(key: Key('right'), width: 30, height: 12),
+                ),
+              ),
+            ),
+          ),
+        );
+
+        expect(
+          tester.getSize(find.byType(ProgressBar)).height,
+          48.0,
+          reason: 'location=$location',
+        );
+        if (location == TimeLabelLocation.sides ||
+            location == TimeLabelLocation.left) {
+          // 12px tall label vertically centered in 48px -> top = 18.
+          expect(
+            tester.getTopLeft(find.byKey(const Key('left'))).dy,
+            18.0,
+            reason: 'location=$location',
+          );
+        }
+        if (location == TimeLabelLocation.sides ||
+            location == TimeLabelLocation.right) {
+          expect(
+            tester.getTopLeft(find.byKey(const Key('right'))).dy,
+            18.0,
+            reason: 'location=$location',
+          );
+        }
+      }
+
+      // Tall custom side label taller than minInteractiveHeight dominates height.
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 300,
+              child: ProgressBar(
+                progress: const Duration(seconds: 20),
+                total: const Duration(seconds: 100),
+                barHeight: 4.0,
+                thumbRadius: 4.0,
+                minInteractiveHeight: 48.0,
+                timeLabelLocation: TimeLabelLocation.sides,
+                leftTimeLabelBuilder: (_, __) =>
+                    const SizedBox(key: Key('left'), width: 30, height: 60),
+                rightTimeLabelBuilder: (_, __) =>
+                    const SizedBox(key: Key('right'), width: 30, height: 20),
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(tester.getSize(find.byType(ProgressBar)).height, 60.0);
+      expect(tester.getTopLeft(find.byKey(const Key('left'))).dy, 0.0);
+      expect(tester.getTopLeft(find.byKey(const Key('right'))).dy, 20.0);
+    });
+
+    testWidgets(
+        'TimeLabelLocation.below preserves label gap across short, matching, and tall labels',
+        (WidgetTester tester) async {
+      // Case 1: labelExtent == halfOverhang (16 + 4 == 20) -> desiredHeight = 48.
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 204,
+              child: ProgressBar(
+                progress: Duration.zero,
+                total: const Duration(seconds: 100),
+                barHeight: 4.0,
+                thumbRadius: 4.0,
+                timeLabelPadding: 4.0,
+                minInteractiveHeight: 48.0,
+                timeLabelLocation: TimeLabelLocation.below,
+                leftTimeLabelBuilder: (_, __) =>
+                    const SizedBox(key: Key('left'), width: 30, height: 16),
+                rightTimeLabelBuilder: (_, __) =>
+                    const SizedBox(key: Key('right'), width: 30, height: 16),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      expect(tester.getSize(find.byType(ProgressBar)).height, 48.0);
+      // Visual bar spans y=20..28 (center 24); gap 28..32 (4px); labels 32..48.
+      expect(
+        find.byType(ProgressBar),
+        paints
+          ..translate(x: 0.0, y: 20.0)
+          ..line(p1: const Offset(2.0, 4.0), p2: const Offset(202.0, 4.0)),
+      );
+      expect(tester.getTopLeft(find.byKey(const Key('left'))).dy, 32.0);
+      expect(tester.getTopLeft(find.byKey(const Key('right'))).dy, 32.0);
+
+      // Case 2: short labels (labelExtent = 10 < halfOverhang = 20) -> desiredHeight = 48.
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 204,
+              child: ProgressBar(
+                progress: Duration.zero,
+                total: const Duration(seconds: 100),
+                barHeight: 4.0,
+                thumbRadius: 4.0,
+                timeLabelPadding: 2.0,
+                minInteractiveHeight: 48.0,
+                timeLabelLocation: TimeLabelLocation.below,
+                leftTimeLabelBuilder: (_, __) =>
+                    const SizedBox(key: Key('left'), width: 30, height: 8),
+                rightTimeLabelBuilder: (_, __) =>
+                    const SizedBox(key: Key('right'), width: 30, height: 8),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      expect(tester.getSize(find.byType(ProgressBar)).height, 48.0);
+      // Bar y=20..28 (center 24); gap 28..30 (2px); labels 30..38; extra bottom 38..48.
+      expect(
+        find.byType(ProgressBar),
+        paints
+          ..translate(x: 0.0, y: 20.0)
+          ..line(p1: const Offset(2.0, 4.0), p2: const Offset(202.0, 4.0)),
+      );
+      expect(tester.getTopLeft(find.byKey(const Key('left'))).dy, 30.0);
+
+      // Case 3: tall labels (labelExtent = 34 > halfOverhang = 20) -> desiredHeight = 62.
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 204,
+              child: ProgressBar(
+                progress: Duration.zero,
+                total: const Duration(seconds: 100),
+                barHeight: 4.0,
+                thumbRadius: 4.0,
+                timeLabelPadding: 4.0,
+                minInteractiveHeight: 48.0,
+                timeLabelLocation: TimeLabelLocation.below,
+                leftTimeLabelBuilder: (_, __) =>
+                    const SizedBox(key: Key('left'), width: 30, height: 30),
+                rightTimeLabelBuilder: (_, __) =>
+                    const SizedBox(key: Key('right'), width: 30, height: 30),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      expect(tester.getSize(find.byType(ProgressBar)).height, 62.0);
+      expect(
+        find.byType(ProgressBar),
+        paints
+          ..translate(x: 0.0, y: 20.0)
+          ..line(p1: const Offset(2.0, 4.0), p2: const Offset(202.0, 4.0)),
+      );
+      expect(tester.getTopLeft(find.byKey(const Key('left'))).dy, 32.0);
+    });
+
+    testWidgets(
+        'TimeLabelLocation.above preserves label gap across short, matching, and tall labels',
+        (WidgetTester tester) async {
+      // Case 1: labelExtent == halfOverhang (16 + 4 == 20) -> desiredHeight = 48.
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 204,
+              child: ProgressBar(
+                progress: Duration.zero,
+                total: const Duration(seconds: 100),
+                barHeight: 4.0,
+                thumbRadius: 4.0,
+                timeLabelPadding: 4.0,
+                minInteractiveHeight: 48.0,
+                timeLabelLocation: TimeLabelLocation.above,
+                leftTimeLabelBuilder: (_, __) =>
+                    const SizedBox(key: Key('left'), width: 30, height: 16),
+                rightTimeLabelBuilder: (_, __) =>
+                    const SizedBox(key: Key('right'), width: 30, height: 16),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      expect(tester.getSize(find.byType(ProgressBar)).height, 48.0);
+      // Labels 0..16; gap 16..20 (4px); bar 20..28 (center 24); bottom pad 28..48.
+      expect(tester.getTopLeft(find.byKey(const Key('left'))).dy, 0.0);
+      expect(
+        find.byType(ProgressBar),
+        paints
+          ..translate(x: 0.0, y: 20.0)
+          ..line(p1: const Offset(2.0, 4.0), p2: const Offset(202.0, 4.0)),
+      );
+
+      // Case 2: short labels (labelExtent = 10 < halfOverhang = 20) -> desiredHeight = 48.
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 204,
+              child: ProgressBar(
+                progress: Duration.zero,
+                total: const Duration(seconds: 100),
+                barHeight: 4.0,
+                thumbRadius: 4.0,
+                timeLabelPadding: 2.0,
+                minInteractiveHeight: 48.0,
+                timeLabelLocation: TimeLabelLocation.above,
+                leftTimeLabelBuilder: (_, __) =>
+                    const SizedBox(key: Key('left'), width: 30, height: 8),
+                rightTimeLabelBuilder: (_, __) =>
+                    const SizedBox(key: Key('right'), width: 30, height: 8),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      expect(tester.getSize(find.byType(ProgressBar)).height, 48.0);
+      // Top pad 0..10; labels 10..18; gap 18..20 (2px); bar 20..28 (center 24).
+      expect(tester.getTopLeft(find.byKey(const Key('left'))).dy, 10.0);
+      expect(
+        find.byType(ProgressBar),
+        paints
+          ..translate(x: 0.0, y: 20.0)
+          ..line(p1: const Offset(2.0, 4.0), p2: const Offset(202.0, 4.0)),
+      );
+
+      // Case 3: tall labels (labelExtent = 34 > halfOverhang = 20) -> desiredHeight = 62.
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 204,
+              child: ProgressBar(
+                progress: Duration.zero,
+                total: const Duration(seconds: 100),
+                barHeight: 4.0,
+                thumbRadius: 4.0,
+                timeLabelPadding: 4.0,
+                minInteractiveHeight: 48.0,
+                timeLabelLocation: TimeLabelLocation.above,
+                leftTimeLabelBuilder: (_, __) =>
+                    const SizedBox(key: Key('left'), width: 30, height: 30),
+                rightTimeLabelBuilder: (_, __) =>
+                    const SizedBox(key: Key('right'), width: 30, height: 30),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      expect(tester.getSize(find.byType(ProgressBar)).height, 62.0);
+      // Labels 0..30; gap 30..34; bar 34..42 (center 38); bottom pad 42..62.
+      expect(tester.getTopLeft(find.byKey(const Key('left'))).dy, 0.0);
+      expect(
+        find.byType(ProgressBar),
+        paints
+          ..translate(x: 0.0, y: 34.0)
+          ..line(p1: const Offset(2.0, 4.0), p2: const Offset(202.0, 4.0)),
+      );
+    });
+
+    testWidgets(
+        'TimeLabelLocation.below and above handle tight, super-tight, and oversized constraints cleanly',
+        (WidgetTester tester) async {
+      // Tight constraint (38px) with short labels (10px, padding 0), bar (8px), minInteractiveHeight (48px):
+      // Both below and above center the bar symmetrically at y=19 (bar 15..23).
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 204,
+              height: 38,
+              child: ProgressBar(
+                progress: Duration.zero,
+                total: const Duration(seconds: 100),
+                barHeight: 4.0,
+                thumbRadius: 4.0,
+                minInteractiveHeight: 48.0,
+                timeLabelLocation: TimeLabelLocation.below,
+                leftTimeLabelBuilder: (_, __) =>
+                    const SizedBox(key: Key('left'), width: 30, height: 10),
+                rightTimeLabelBuilder: (_, __) =>
+                    const SizedBox(key: Key('right'), width: 30, height: 10),
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(
+        find.byType(ProgressBar),
+        paints
+          ..translate(x: 0.0, y: 15.0)
+          ..line(p1: const Offset(2.0, 4.0), p2: const Offset(202.0, 4.0)),
+      );
+      expect(tester.getTopLeft(find.byKey(const Key('left'))).dy, 23.0);
+
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 204,
+              height: 38,
+              child: ProgressBar(
+                progress: Duration.zero,
+                total: const Duration(seconds: 100),
+                barHeight: 4.0,
+                thumbRadius: 4.0,
+                minInteractiveHeight: 48.0,
+                timeLabelLocation: TimeLabelLocation.above,
+                leftTimeLabelBuilder: (_, __) =>
+                    const SizedBox(key: Key('left'), width: 30, height: 10),
+                rightTimeLabelBuilder: (_, __) =>
+                    const SizedBox(key: Key('right'), width: 30, height: 10),
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(
+        find.byType(ProgressBar),
+        paints
+          ..translate(x: 0.0, y: 15.0)
+          ..line(p1: const Offset(2.0, 4.0), p2: const Offset(202.0, 4.0)),
+      );
+      expect(tester.getTopLeft(find.byKey(const Key('left'))).dy, 5.0);
+
+      // Super-tight constraint (10px < neededCoreHeight 18px) -> no negative offsets.
+      for (final location in const [
+        TimeLabelLocation.below,
+        TimeLabelLocation.above,
+      ]) {
+        await tester.pumpWidget(
+          Directionality(
+            textDirection: TextDirection.ltr,
+            child: Align(
+              alignment: Alignment.topLeft,
+              child: SizedBox(
+                width: 204,
+                height: 10,
+                child: ProgressBar(
+                  progress: Duration.zero,
+                  total: const Duration(seconds: 100),
+                  barHeight: 4.0,
+                  thumbRadius: 4.0,
+                  minInteractiveHeight: 48.0,
+                  timeLabelLocation: location,
+                  leftTimeLabelBuilder: (_, __) =>
+                      const SizedBox(key: Key('left'), width: 30, height: 10),
+                  rightTimeLabelBuilder: (_, __) =>
+                      const SizedBox(key: Key('right'), width: 30, height: 10),
+                ),
+              ),
+            ),
+          ),
+        );
+        expect(
+          tester.getTopLeft(find.byKey(const Key('left'))).dy,
+          greaterThanOrEqualTo(0.0),
+          reason: 'super-tight location=$location',
+        );
+      }
+
+      // Oversized constraint (100px) with default minInteractiveHeight: null (0.0)
+      // remains top-aligned for both above and below (no breaking layout shift).
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 204,
+              height: 100,
+              child: ProgressBar(
+                progress: Duration.zero,
+                total: const Duration(seconds: 100),
+                barHeight: 4.0,
+                thumbRadius: 10.0,
+                timeLabelPadding: 4.0,
+                timeLabelLocation: TimeLabelLocation.above,
+                leftTimeLabelBuilder: (_, __) =>
+                    const SizedBox(key: Key('left'), width: 30, height: 16),
+                rightTimeLabelBuilder: (_, __) =>
+                    const SizedBox(key: Key('right'), width: 30, height: 16),
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(tester.getTopLeft(find.byKey(const Key('left'))).dy, 0.0);
+      // Bar spans 20..40 (barOrigin.dy = 20, local center = 10 -> global center 30).
+      expect(
+        find.byType(ProgressBar),
+        paints
+          ..translate(x: 0.0, y: 20.0)
+          ..line(p1: const Offset(2.0, 10.0), p2: const Offset(202.0, 10.0)),
+      );
+
+      // Oversized constraint (100px) with minInteractiveHeight: 48 top-aligns
+      // consistently for both above and below.
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 204,
+              height: 100,
+              child: ProgressBar(
+                progress: Duration.zero,
+                total: const Duration(seconds: 100),
+                barHeight: 4.0,
+                thumbRadius: 4.0,
+                minInteractiveHeight: 48.0,
+                timeLabelLocation: TimeLabelLocation.above,
+                leftTimeLabelBuilder: (_, __) =>
+                    const SizedBox(key: Key('left'), width: 30, height: 10),
+                rightTimeLabelBuilder: (_, __) =>
+                    const SizedBox(key: Key('right'), width: 30, height: 10),
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(tester.getTopLeft(find.byKey(const Key('left'))).dy, 10.0);
+      expect(
+        find.byType(ProgressBar),
+        paints
+          ..translate(x: 0.0, y: 20.0)
+          ..line(p1: const Offset(2.0, 4.0), p2: const Offset(202.0, 4.0)),
+      );
+
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 204,
+              height: 100,
+              child: ProgressBar(
+                progress: Duration.zero,
+                total: const Duration(seconds: 100),
+                barHeight: 4.0,
+                thumbRadius: 4.0,
+                minInteractiveHeight: 48.0,
+                timeLabelLocation: TimeLabelLocation.below,
+                leftTimeLabelBuilder: (_, __) =>
+                    const SizedBox(key: Key('left'), width: 30, height: 10),
+                rightTimeLabelBuilder: (_, __) =>
+                    const SizedBox(key: Key('right'), width: 30, height: 10),
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(
+        find.byType(ProgressBar),
+        paints
+          ..translate(x: 0.0, y: 20.0)
+          ..line(p1: const Offset(2.0, 4.0), p2: const Offset(202.0, 4.0)),
+      );
+      expect(tester.getTopLeft(find.byKey(const Key('left'))).dy, 28.0);
+    });
+
+    testWidgets(
+        'handles unequal left/right label heights and negative timeLabelPadding',
+        (WidgetTester tester) async {
+      // Unequal label heights (12px vs 24px) for TimeLabelLocation.above.
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 204,
+              child: ProgressBar(
+                progress: Duration.zero,
+                total: const Duration(seconds: 100),
+                barHeight: 4.0,
+                thumbRadius: 4.0,
+                timeLabelPadding: 4.0,
+                minInteractiveHeight: 48.0,
+                timeLabelLocation: TimeLabelLocation.above,
+                leftTimeLabelBuilder: (_, __) =>
+                    const SizedBox(key: Key('left'), width: 30, height: 12),
+                rightTimeLabelBuilder: (_, __) =>
+                    const SizedBox(key: Key('right'), width: 30, height: 24),
+              ),
+            ),
+          ),
+        ),
+      );
+      // labelsHeight = 24, labelExtent = 28 (> halfOverhang = 20), desiredHeight = 28 + 8 + 20 = 56.
+      expect(tester.getSize(find.byType(ProgressBar)).height, 56.0);
+      expect(tester.getTopLeft(find.byKey(const Key('right'))).dy, 0.0);
+      // Shorter 12px left label vertically centered within 24px label band -> dy = 6.0.
+      expect(tester.getTopLeft(find.byKey(const Key('left'))).dy, 6.0);
+
+      // Moderate negative timeLabelPadding (-4) and extreme negative (-30 < -labelsHeight).
+      for (final location in const [
+        TimeLabelLocation.below,
+        TimeLabelLocation.above,
+      ]) {
+        await tester.pumpWidget(
+          Directionality(
+            textDirection: TextDirection.ltr,
+            child: Align(
+              alignment: Alignment.topLeft,
+              child: SizedBox(
+                width: 204,
+                child: ProgressBar(
+                  progress: Duration.zero,
+                  total: const Duration(seconds: 100),
+                  barHeight: 4.0,
+                  thumbRadius: 4.0,
+                  timeLabelPadding: -30.0,
+                  minInteractiveHeight: 48.0,
+                  timeLabelLocation: location,
+                  leftTimeLabelBuilder: (_, __) =>
+                      const SizedBox(key: Key('left'), width: 30, height: 12),
+                  rightTimeLabelBuilder: (_, __) =>
+                      const SizedBox(key: Key('right'), width: 30, height: 12),
+                ),
+              ),
+            ),
+          ),
+        );
+        expect(
+          tester.getSize(find.byType(ProgressBar)).height,
+          48.0,
+          reason: 'extreme negative padding location=$location',
+        );
+      }
+    });
+
+    testWidgets(
+        'non-interactive bar preserves minInteractiveHeight across interactivity toggles',
+        (WidgetTester tester) async {
+      final interactiveNotifier = ValueNotifier<bool>(false);
+      addTearDown(interactiveNotifier.dispose);
+      Duration? sought;
+
+      await tester.pumpWidget(
+        ValueListenableBuilder<bool>(
+          valueListenable: interactiveNotifier,
+          builder: (context, isInteractive, _) => Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 204,
+              child: ProgressBar(
+                progress: Duration.zero,
+                total: const Duration(seconds: 100),
+                barHeight: 4.0,
+                thumbRadius: 4.0,
+                minInteractiveHeight: 48.0,
+                timeLabelLocation: TimeLabelLocation.none,
+                onSeek: isInteractive ? (d) => sought = d : null,
+              ),
+            ),
+          ),
+        ),
+      );
+
+      // Read-only bar preserves 48px layout height and ignores gestures.
+      expect(tester.getSize(find.byType(ProgressBar)).height, 48.0);
+      await tester.tapAt(const Offset(102.0, 4.0));
+      await tester.pump();
+      expect(sought, isNull);
+
+      // Enabling interactivity causes zero layout height change and accepts taps.
+      interactiveNotifier.value = true;
+      await tester.pump();
+      expect(tester.getSize(find.byType(ProgressBar)).height, 48.0);
+      await tester.tapAt(const Offset(102.0, 4.0));
+      await tester.pump();
+      expect(sought, const Duration(seconds: 50));
+    });
+
+    testWidgets(
+        'intrinsics and computeDryLayout match laid-out height with minInteractiveHeight',
+        (WidgetTester tester) async {
+      for (final location in TimeLabelLocation.values) {
+        await tester.pumpWidget(
+          Directionality(
+            textDirection: TextDirection.ltr,
+            child: Align(
+              alignment: Alignment.topLeft,
+              child: SizedBox(
+                width: 240,
+                child: ProgressBar(
+                  progress: const Duration(seconds: 20),
+                  total: const Duration(seconds: 100),
+                  barHeight: 4.0,
+                  thumbRadius: 4.0,
+                  timeLabelPadding: 4.0,
+                  minInteractiveHeight: 48.0,
+                  timeLabelLocation: location,
+                  leftTimeLabelBuilder: (_, __) =>
+                      const SizedBox(width: 30, height: 16),
+                  rightTimeLabelBuilder: (_, __) =>
+                      const SizedBox(width: 30, height: 16),
+                ),
+              ),
+            ),
+          ),
+        );
+
+        final renderBox = tester.renderObject<RenderBox>(
+          find.byType(ProgressBar),
+        );
+        final actualHeight = renderBox.size.height;
+        expect(
+          renderBox.getMinIntrinsicHeight(240.0),
+          actualHeight,
+          reason: 'minIntrinsic location=$location',
+        );
+        expect(
+          renderBox.getMaxIntrinsicHeight(240.0),
+          actualHeight,
+          reason: 'maxIntrinsic location=$location',
+        );
+        expect(
+          renderBox.getDryLayout(const BoxConstraints(maxWidth: 240.0)).height,
+          actualHeight,
+          reason: 'dryLayout location=$location',
+        );
+      }
+    });
+
+    testWidgets(
+        'does not shift valueIndicatorBuilder relative to visible thumb or alter custom thumb clamping',
+        (WidgetTester tester) async {
+      Future<Offset> measureIndicatorDelta({
+        required double? minInteractiveHeight,
+      }) async {
+        await tester.pumpWidget(
+          Directionality(
+            textDirection: TextDirection.ltr,
+            child: Overlay(
+              initialEntries: <OverlayEntry>[
+                OverlayEntry(
+                  builder: (context) => Align(
+                    alignment: Alignment.topLeft,
+                    child: SizedBox(
+                      width: 200,
+                      child: ProgressBar(
+                        progress: Duration.zero,
+                        total: const Duration(seconds: 100),
+                        barHeight: 4.0,
+                        thumbCanPaintOutsideBar: false,
+                        minInteractiveHeight: minInteractiveHeight,
+                        timeLabelLocation: TimeLabelLocation.none,
+                        thumb: const SizedBox(
+                          key: Key('custom_thumb'),
+                          width: 16,
+                          height: 10,
+                        ),
+                        valueIndicatorShowMode: ValueIndicatorShowMode.always,
+                        valueIndicatorOffset: const Offset(0, -8),
+                        valueIndicatorBuilder: (_, __) => const SizedBox(
+                          key: Key('indicator'),
+                          width: 40,
+                          height: 20,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final thumbRect = tester.getRect(find.byKey(const Key('custom_thumb')));
+        final indicatorRect =
+            tester.getRect(find.byKey(const Key('indicator')));
+        // Custom thumb horizontal clamping stays at x = 0..16 regardless of minInteractiveHeight.
+        expect(thumbRect.left, 0.0);
+        expect(thumbRect.size, const Size(16.0, 10.0));
+        return indicatorRect.bottomCenter - thumbRect.topCenter;
+      }
+
+      final baselineDelta =
+          await measureIndicatorDelta(minInteractiveHeight: null);
+      final expandedDelta =
+          await measureIndicatorDelta(minInteractiveHeight: 48.0);
+      expect(baselineDelta, const Offset(0.0, -8.0));
+      expect(expandedDelta, baselineDelta);
+    });
+
+    testWidgets(
+        'ProgressBarThemeData.minInteractiveHeight propagates, overrides with 0.0, and updates dynamically',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(
+        const ProgressBarTheme(
+          data: ProgressBarThemeData(minInteractiveHeight: 48.0),
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 200,
+              child: ProgressBar(
+                progress: Duration.zero,
+                total: Duration(seconds: 100),
+                barHeight: 4.0,
+                thumbRadius: 4.0,
+                timeLabelLocation: TimeLabelLocation.none,
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(tester.getSize(find.byType(ProgressBar)).height, 48.0);
+
+      // Explicit widget minInteractiveHeight: 0.0 overrides themed 48.0.
+      await tester.pumpWidget(
+        const ProgressBarTheme(
+          data: ProgressBarThemeData(minInteractiveHeight: 48.0),
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 200,
+              child: ProgressBar(
+                progress: Duration.zero,
+                total: Duration(seconds: 100),
+                barHeight: 4.0,
+                thumbRadius: 4.0,
+                minInteractiveHeight: 0.0,
+                timeLabelLocation: TimeLabelLocation.none,
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(tester.getSize(find.byType(ProgressBar)).height, 8.0);
+
+      // Dynamic update triggers relayout cleanly.
+      await tester.pumpWidget(
+        const ProgressBarTheme(
+          data: ProgressBarThemeData(minInteractiveHeight: 48.0),
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 200,
+              child: ProgressBar(
+                progress: Duration.zero,
+                total: Duration(seconds: 100),
+                barHeight: 4.0,
+                thumbRadius: 4.0,
+                minInteractiveHeight: 56.0,
+                timeLabelLocation: TimeLabelLocation.none,
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(tester.getSize(find.byType(ProgressBar)).height, 56.0);
+    });
+
+    test(
+        'ProgressBar and ProgressBarThemeData assert non-negative finite minInteractiveHeight',
+        () {
+      for (final invalid in const [-1.0, double.infinity, double.nan]) {
+        expect(
+          () => ProgressBar(
+            progress: Duration.zero,
+            total: const Duration(minutes: 1),
+            minInteractiveHeight: invalid,
+          ),
+          throwsAssertionError,
+          reason: 'ProgressBar minInteractiveHeight=$invalid',
+        );
+        expect(
+          () => ProgressBarThemeData(minInteractiveHeight: invalid),
+          throwsAssertionError,
+          reason: 'ProgressBarThemeData minInteractiveHeight=$invalid',
+        );
+      }
+
+      expect(
+        const ProgressBar(
+          progress: Duration.zero,
+          total: Duration(minutes: 1),
+          minInteractiveHeight: 0.0,
+        ).minInteractiveHeight,
+        0.0,
+      );
+      expect(
+        const ProgressBarThemeData(
+          minInteractiveHeight: 0.0,
+        ).minInteractiveHeight,
         0.0,
       );
     });

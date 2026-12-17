@@ -93,9 +93,15 @@ class ProgressBarThemeData with Diagnosticable {
     this.timeLabelPadding,
     this.valueIndicatorShowMode,
     this.valueIndicatorOffset,
+    this.minInteractiveHeight,
   })  : assert(barHeight == null || barHeight >= 0),
         assert(thumbRadius == null || thumbRadius >= 0),
-        assert(thumbGlowRadius == null || thumbGlowRadius >= 0);
+        assert(thumbGlowRadius == null || thumbGlowRadius >= 0),
+        assert(
+          minInteractiveHeight == null ||
+              (minInteractiveHeight >= 0 &&
+                  minInteractiveHeight < double.infinity),
+        );
 
   /// The vertical thickness of the progress bar.
   final double? barHeight;
@@ -147,6 +153,9 @@ class ProgressBarThemeData with Diagnosticable {
   /// top-center of the thumb.
   final Offset? valueIndicatorOffset;
 
+  /// The minimum vertical hit-target height around the progress bar track.
+  final double? minInteractiveHeight;
+
   /// Creates a copy of this object with the given fields replaced with the new
   /// values.
   ProgressBarThemeData copyWith({
@@ -165,6 +174,7 @@ class ProgressBarThemeData with Diagnosticable {
     double? timeLabelPadding,
     ValueIndicatorShowMode? valueIndicatorShowMode,
     Offset? valueIndicatorOffset,
+    double? minInteractiveHeight,
   }) {
     return ProgressBarThemeData(
       barHeight: barHeight ?? this.barHeight,
@@ -184,6 +194,7 @@ class ProgressBarThemeData with Diagnosticable {
       valueIndicatorShowMode:
           valueIndicatorShowMode ?? this.valueIndicatorShowMode,
       valueIndicatorOffset: valueIndicatorOffset ?? this.valueIndicatorOffset,
+      minInteractiveHeight: minInteractiveHeight ?? this.minInteractiveHeight,
     );
   }
 
@@ -224,6 +235,7 @@ class ProgressBarThemeData with Diagnosticable {
       valueIndicatorShowMode:
           other.valueIndicatorShowMode ?? valueIndicatorShowMode,
       valueIndicatorOffset: other.valueIndicatorOffset ?? valueIndicatorOffset,
+      minInteractiveHeight: other.minInteractiveHeight ?? minInteractiveHeight,
     );
   }
 
@@ -256,6 +268,8 @@ class ProgressBarThemeData with Diagnosticable {
           t < 0.5 ? a?.valueIndicatorShowMode : b?.valueIndicatorShowMode,
       valueIndicatorOffset:
           Offset.lerp(a?.valueIndicatorOffset, b?.valueIndicatorOffset, t),
+      minInteractiveHeight:
+          lerpDouble(a?.minInteractiveHeight, b?.minInteractiveHeight, t),
     );
   }
 
@@ -278,7 +292,8 @@ class ProgressBarThemeData with Diagnosticable {
         other.timeLabelTextStyle == timeLabelTextStyle &&
         other.timeLabelPadding == timeLabelPadding &&
         other.valueIndicatorShowMode == valueIndicatorShowMode &&
-        other.valueIndicatorOffset == valueIndicatorOffset;
+        other.valueIndicatorOffset == valueIndicatorOffset &&
+        other.minInteractiveHeight == minInteractiveHeight;
   }
 
   @override
@@ -298,6 +313,7 @@ class ProgressBarThemeData with Diagnosticable {
         timeLabelPadding,
         valueIndicatorShowMode,
         valueIndicatorOffset,
+        minInteractiveHeight,
       );
 
   @override
@@ -335,6 +351,8 @@ class ProgressBarThemeData with Diagnosticable {
         defaultValue: null));
     properties.add(DiagnosticsProperty<Offset>(
         'valueIndicatorOffset', valueIndicatorOffset,
+        defaultValue: null));
+    properties.add(DoubleProperty('minInteractiveHeight', minInteractiveHeight,
         defaultValue: null));
   }
 }
