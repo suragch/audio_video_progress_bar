@@ -89,10 +89,13 @@ class ProgressBarThemeData with Diagnosticable {
     this.thumbGlowRadius,
     this.thumbCanPaintOutsideBar,
     this.timeLabelLocation,
-    this.timeLabelType,
     this.timeLabelTextStyle,
     this.timeLabelPadding,
-  });
+    this.valueIndicatorShowMode,
+    this.valueIndicatorOffset,
+  })  : assert(barHeight == null || barHeight >= 0),
+        assert(thumbRadius == null || thumbRadius >= 0),
+        assert(thumbGlowRadius == null || thumbGlowRadius >= 0);
 
   /// The vertical thickness of the progress bar.
   final double? barHeight;
@@ -124,21 +127,25 @@ class ProgressBarThemeData with Diagnosticable {
   /// progress bar thumb.
   final double? thumbGlowRadius;
 
-  /// Whether the thumb radius will paint outside the bounds of the bar at the
+  /// Whether the thumb will paint outside the bounds of the bar at the
   /// start and end.
   final bool? thumbCanPaintOutsideBar;
 
   /// The location for the progress and total duration text labels.
   final TimeLabelLocation? timeLabelLocation;
 
-  /// What to display for the time label on the right.
-  final TimeLabelType? timeLabelType;
-
   /// The [TextStyle] used by the time labels.
   final TextStyle? timeLabelTextStyle;
 
   /// The extra space between the time labels and the progress bar.
   final double? timeLabelPadding;
+
+  /// Controls when the floating value indicator is visible.
+  final ValueIndicatorShowMode? valueIndicatorShowMode;
+
+  /// Additional offset applied to the value indicator relative to the
+  /// top-center of the thumb.
+  final Offset? valueIndicatorOffset;
 
   /// Creates a copy of this object with the given fields replaced with the new
   /// values.
@@ -154,9 +161,10 @@ class ProgressBarThemeData with Diagnosticable {
     double? thumbGlowRadius,
     bool? thumbCanPaintOutsideBar,
     TimeLabelLocation? timeLabelLocation,
-    TimeLabelType? timeLabelType,
     TextStyle? timeLabelTextStyle,
     double? timeLabelPadding,
+    ValueIndicatorShowMode? valueIndicatorShowMode,
+    Offset? valueIndicatorOffset,
   }) {
     return ProgressBarThemeData(
       barHeight: barHeight ?? this.barHeight,
@@ -171,9 +179,11 @@ class ProgressBarThemeData with Diagnosticable {
       thumbCanPaintOutsideBar:
           thumbCanPaintOutsideBar ?? this.thumbCanPaintOutsideBar,
       timeLabelLocation: timeLabelLocation ?? this.timeLabelLocation,
-      timeLabelType: timeLabelType ?? this.timeLabelType,
       timeLabelTextStyle: timeLabelTextStyle ?? this.timeLabelTextStyle,
       timeLabelPadding: timeLabelPadding ?? this.timeLabelPadding,
+      valueIndicatorShowMode:
+          valueIndicatorShowMode ?? this.valueIndicatorShowMode,
+      valueIndicatorOffset: valueIndicatorOffset ?? this.valueIndicatorOffset,
     );
   }
 
@@ -209,9 +219,11 @@ class ProgressBarThemeData with Diagnosticable {
       thumbCanPaintOutsideBar:
           other.thumbCanPaintOutsideBar ?? thumbCanPaintOutsideBar,
       timeLabelLocation: other.timeLabelLocation ?? timeLabelLocation,
-      timeLabelType: other.timeLabelType ?? timeLabelType,
       timeLabelTextStyle: mergedTextStyle,
       timeLabelPadding: other.timeLabelPadding ?? timeLabelPadding,
+      valueIndicatorShowMode:
+          other.valueIndicatorShowMode ?? valueIndicatorShowMode,
+      valueIndicatorOffset: other.valueIndicatorOffset ?? valueIndicatorOffset,
     );
   }
 
@@ -237,10 +249,13 @@ class ProgressBarThemeData with Diagnosticable {
       thumbCanPaintOutsideBar:
           t < 0.5 ? a?.thumbCanPaintOutsideBar : b?.thumbCanPaintOutsideBar,
       timeLabelLocation: t < 0.5 ? a?.timeLabelLocation : b?.timeLabelLocation,
-      timeLabelType: t < 0.5 ? a?.timeLabelType : b?.timeLabelType,
       timeLabelTextStyle:
           TextStyle.lerp(a?.timeLabelTextStyle, b?.timeLabelTextStyle, t),
       timeLabelPadding: lerpDouble(a?.timeLabelPadding, b?.timeLabelPadding, t),
+      valueIndicatorShowMode:
+          t < 0.5 ? a?.valueIndicatorShowMode : b?.valueIndicatorShowMode,
+      valueIndicatorOffset:
+          Offset.lerp(a?.valueIndicatorOffset, b?.valueIndicatorOffset, t),
     );
   }
 
@@ -260,9 +275,10 @@ class ProgressBarThemeData with Diagnosticable {
         other.thumbGlowRadius == thumbGlowRadius &&
         other.thumbCanPaintOutsideBar == thumbCanPaintOutsideBar &&
         other.timeLabelLocation == timeLabelLocation &&
-        other.timeLabelType == timeLabelType &&
         other.timeLabelTextStyle == timeLabelTextStyle &&
-        other.timeLabelPadding == timeLabelPadding;
+        other.timeLabelPadding == timeLabelPadding &&
+        other.valueIndicatorShowMode == valueIndicatorShowMode &&
+        other.valueIndicatorOffset == valueIndicatorOffset;
   }
 
   @override
@@ -278,9 +294,10 @@ class ProgressBarThemeData with Diagnosticable {
         thumbGlowRadius,
         thumbCanPaintOutsideBar,
         timeLabelLocation,
-        timeLabelType,
         timeLabelTextStyle,
         timeLabelPadding,
+        valueIndicatorShowMode,
+        valueIndicatorOffset,
       );
 
   @override
@@ -309,12 +326,16 @@ class ProgressBarThemeData with Diagnosticable {
     properties.add(EnumProperty<TimeLabelLocation>(
         'timeLabelLocation', timeLabelLocation,
         defaultValue: null));
-    properties.add(EnumProperty<TimeLabelType>('timeLabelType', timeLabelType,
-        defaultValue: null));
     properties.add(DiagnosticsProperty<TextStyle>(
         'timeLabelTextStyle', timeLabelTextStyle,
         defaultValue: null));
     properties.add(DoubleProperty('timeLabelPadding', timeLabelPadding,
+        defaultValue: null));
+    properties.add(EnumProperty<ValueIndicatorShowMode>(
+        'valueIndicatorShowMode', valueIndicatorShowMode,
+        defaultValue: null));
+    properties.add(DiagnosticsProperty<Offset>(
+        'valueIndicatorOffset', valueIndicatorOffset,
         defaultValue: null));
   }
 }

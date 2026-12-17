@@ -3,11 +3,24 @@
 - **Breaking**: Remove `package:flutter/material.dart` dependency in favor of `package:flutter/widgets.dart`.
 - **Breaking**: Make visual styling fields on `ProgressBar` nullable (`barHeight`, `barCapShape`, `thumbRadius`, `thumbGlowRadius`, `thumbCanPaintOutsideBar`, `timeLabelPadding`) so omitted values defer to `ProgressBarTheme`.
 - **Breaking**: Default `timeLabelTextStyle` now merges with `DefaultTextStyle.of(context).style` (and respects `MediaQuery.boldTextOf`) instead of replacing with `Theme.of(context).textTheme.bodyLarge`.
+- **Breaking**: Remove `TimeLabelType` enum and `timeLabelType` from `ProgressBar` and `ProgressBarThemeData`. To display remaining time, use `rightTimeLabelBuilder`:
+  ```dart
+  rightTimeLabelBuilder: (context, details) =>
+      Text('-${ProgressBar.formatDuration(details.remaining)}'),
+  ```
+- **Breaking**: Rename `ThumbDragDetails.timeStamp` to `progress` (consistent with `ProgressBar`, `TimeLabelDetails`, and `ValueIndicatorDetails`).
+- **Breaking**: Make `ProgressBar` non-interactive (read-only) when `onSeek`, `onDragStart`, `onDragUpdate`, and `onDragEnd` are all `null`, disabling dragging, keyboard seeking, hover/focus glow, click cursor, and semantic increase/decrease actions.
+- **Breaking** *(for exhaustive switches on `TimeLabelLocation`)*: Add `TimeLabelLocation.left` and `TimeLabelLocation.right` for single combined inline time labels (e.g., `0:03 / 3:13`).
 - **Breaking**: Bump minimum constraints to Dart `^3.6.0` and Flutter `>=3.27.0`.
 - Automatically adopt ambient primary color from `DefaultSelectionStyle.of(context).cursorColor` (works out of the box with `MaterialApp` and `CupertinoApp`), falling back to `Color(0xFF2196F3)`.
 - Add `ProgressBarTheme` (`of`, `maybeOf`, `merge`) and `ProgressBarThemeData` (`copyWith`, `merge`, `lerp`, `Diagnosticable`).
+- Add `ProgressBar.thumb` for passing any custom `Widget` as the thumb (with automatic layout sizing for non-circular shapes; circular glow defaults to `0.0` unless `thumbGlowRadius` is explicitly set).
+- Add `ProgressBar.leftTimeLabelBuilder`, `ProgressBar.rightTimeLabelBuilder` (`TimeLabelBuilder`, `TimeLabelDetails` with `progress`, `total`, `remaining`, `text`, and `location`), and `ProgressBar.formatDuration` for custom time label widgets and formatting with live drag updates.
+- Add `ProgressBar.valueIndicatorBuilder` (`ValueIndicatorBuilder`, `ValueIndicatorDetails`), `valueIndicatorShowMode` (`ValueIndicatorShowMode`), and `valueIndicatorOffset` (with theme support in `ProgressBarThemeData`) for floating overlay indicators anchored above the thumb.
+- Add value equality (`==`, `hashCode`), `toString`, and `@immutable` across `TimeLabelDetails`, `ValueIndicatorDetails`, and `ThumbDragDetails`, plus non-negative assertions for `barHeight`, `thumbRadius`, and `thumbGlowRadius`.
 - Animate the thumb glow radius and opacity when opening and closing (`100ms`, `Curves.fastOutSlowIn`), triggered by drag, mouse hover (at 50% opacity with `SystemMouseCursors.click`), and keyboard focus.
 - Add keyboard focus and seeking support (`focusNode`, `autofocus`, and arrow keys to seek by 5%).
+- Improve time label performance by rendering default labels via `Text` widgets that only re-layout when the formatted string changes, eliminating per-frame `TextPainter.layout()` overhead during dragging and glow animations.
 - Replace deprecated `withOpacity` calls with `withValues(alpha: ...)`.
 
 ## [2.0.3] - May 22, 2024

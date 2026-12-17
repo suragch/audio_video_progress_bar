@@ -45,10 +45,14 @@ StreamBuilder<DurationState>(
 ...
 
 class DurationState {
-  const DurationState({this.progress, this.buffered, this.total});
+  const DurationState({
+    required this.progress,
+    required this.buffered,
+    this.total,
+  });
   final Duration progress;
   final Duration buffered;
-  final Duration total;
+  final Duration? total;
 }
 ```
 
@@ -137,12 +141,147 @@ ProgressBarTheme.merge(
 
 > **Note:** If you use a custom design system or set `TextSelectionThemeData(cursorColor: ...)` to a color different from your desired progress bar color, wrap your root widget (or `MaterialApp.builder`) in `ProgressBarTheme` to specify the default `progressBarColor`.
 
+### Custom Thumb Widget
+
+Pass any Flutter widget to `thumb` to replace the default circle thumb. Layout height, side-label padding, and `thumbCanPaintOutsideBar` clamping automatically adapt to the custom widget's size (including tall playheads or icons). The default circular glow is turned off for custom thumbs unless you pass an explicit `thumbGlowRadius`:
+
+```dart
+ProgressBar(
+  progress: progress,
+  total: total,
+  thumb: const DecoratedBox(
+    decoration: BoxDecoration(
+      color: Colors.red,
+      shape: BoxShape.circle,
+      border: Border.fromBorderSide(
+        BorderSide(color: Colors.green, width: 3),
+      ),
+    ),
+    child: SizedBox(width: 24, height: 24),
+  ),
+)
+```
+
+![](./supplemental/custom_thumb.png)
+
+```dart
+ProgressBar(
+  progress: progress,
+  total: total,
+  thumb: const DecoratedBox(
+    decoration: BoxDecoration(
+      color: Colors.deepPurple,
+      borderRadius: BorderRadius.all(Radius.circular(8)),
+    ),
+    child: SizedBox(
+      width: 28,
+      height: 28,
+      child: Icon(Icons.music_note, color: Colors.white, size: 18),
+    ),
+  ),
+)
+```
+
+![](./supplemental/custom_thumb_icon.png)
+
+> **Tip:** Prefer passing a `const` widget (or caching the widget instance across playback rebuilds) so Flutter skips reconciling the thumb subtree on every playback tick.
+
+### Combined & Custom Time Labels
+
+Use `TimeLabelLocation.left` or `TimeLabelLocation.right` for a single combined inline label (`0:03 / 3:13`), and customize formatting or content with `leftTimeLabelBuilder` and `rightTimeLabelBuilder`:
+
+```dart
+// Remaining time on the right (replaces TimeLabelType.remainingTime)
+ProgressBar(
+  progress: progress,
+  total: total,
+  rightTimeLabelBuilder: (context, details) =>
+      Text('-${ProgressBar.formatDuration(details.remaining)}'),
+)
+```
+
+![](./supplemental/remaining_time_label.png)
+
+```dart
+// Combined inline label on the right with custom two-tone formatting
+ProgressBar(
+  progress: progress,
+  total: total,
+  timeLabelLocation: TimeLabelLocation.right,
+  rightTimeLabelBuilder: (context, details) {
+    String twoDigits(int n) => n.toString().padLeft(2, '0');
+    String format(Duration d) =>
+        '${twoDigits(d.inMinutes.remainder(60))}:${twoDigits(d.inSeconds.remainder(60))}';
+    return Text.rich(
+      TextSpan(
+        children: [
+          TextSpan(
+            text: format(details.progress),
+            style: const TextStyle(color: Colors.blue),
+          ),
+          TextSpan(text: '/${format(details.total)}'),
+        ],
+      ),
+    );
+  },
+)
+```
+
+![](./supplemental/combined_time_label.png)
+
+### Floating Value Indicator
+
+Display a floating widget above the thumb (such as a scrubbed timestamp or chapter/verse label) with `valueIndicatorBuilder`. Control when it appears using `valueIndicatorShowMode` (`onDrag`, `onActive`, or `always`) and adjust positioning with `valueIndicatorOffset`:
+
+```dart
+// Scrubbed time pill shown while dragging
+ProgressBar(
+  progress: progress,
+  total: total,
+  valueIndicatorShowMode: ValueIndicatorShowMode.onDrag,
+  valueIndicatorBuilder: (context, details) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+    decoration: BoxDecoration(
+      color: Colors.black87,
+      borderRadius: BorderRadius.circular(6),
+    ),
+    child: Text(
+      details.text,
+      style: const TextStyle(color: Colors.white, fontSize: 12),
+    ),
+  ),
+)
+```
+
+![](./supplemental/value_indicator_time.png)
+
+```dart
+// Chapter or verse label anchored above the thumb
+ProgressBar(
+  progress: progress,
+  total: total,
+  valueIndicatorShowMode: ValueIndicatorShowMode.onActive,
+  valueIndicatorBuilder: (context, details) {
+    final verse = (details.progress.inSeconds ~/ 15) + 1;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: Colors.deepPurple,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Text(
+        'Verse $verse',
+        style: const TextStyle(color: Colors.white, fontSize: 12),
+      ),
+    );
+  },
+)
+```
+
+![](./supplemental/value_indicator_verse.png)
+
 ## Notes
 
 If your interested in how this widget was made, check out the article [Creating a Flutter widget from scratch](https://suragch.medium.com/creating-a-flutter-widget-from-scratch-a9c01c47c630).
 
 Please [open an issue](https://github.com/suragch/audio_video_progress_bar/issues) if you find any bugs.
-
-## New feature requests
-
-There are a number of interesting feature requests in the GitHub issues. Unfortunately, with the other projects I have going on, I generally don't get around to implementing very many of them. Your best bet is to copy the source code and implement the feature yourself. On the other hand, if the issue you is important enough to you or your company, I'm open to being hired to add your desired feature to this package or to create a custom solution.
