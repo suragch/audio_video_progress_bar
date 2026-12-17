@@ -306,16 +306,15 @@ class ProgressBarThemeData with Diagnosticable {
     properties.add(DoubleProperty('barHeight', barHeight, defaultValue: null));
     properties
         .add(ColorProperty('baseBarColor', baseBarColor, defaultValue: null));
-    properties.add(
-        ColorProperty('progressBarColor', progressBarColor, defaultValue: null));
+    properties.add(ColorProperty('progressBarColor', progressBarColor,
+        defaultValue: null));
     properties.add(ColorProperty('bufferedBarColor', bufferedBarColor,
         defaultValue: null));
     properties.add(EnumProperty<BarCapShape>('barCapShape', barCapShape,
         defaultValue: null));
     properties
         .add(DoubleProperty('thumbRadius', thumbRadius, defaultValue: null));
-    properties
-        .add(ColorProperty('thumbColor', thumbColor, defaultValue: null));
+    properties.add(ColorProperty('thumbColor', thumbColor, defaultValue: null));
     properties.add(
         ColorProperty('thumbGlowColor', thumbGlowColor, defaultValue: null));
     properties.add(

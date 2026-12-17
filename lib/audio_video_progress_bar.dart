@@ -328,16 +328,15 @@ class ProgressBar extends StatefulWidget {
     properties.add(DoubleProperty('barHeight', barHeight, defaultValue: null));
     properties
         .add(ColorProperty('baseBarColor', baseBarColor, defaultValue: null));
-    properties.add(
-        ColorProperty('progressBarColor', progressBarColor, defaultValue: null));
+    properties.add(ColorProperty('progressBarColor', progressBarColor,
+        defaultValue: null));
     properties.add(ColorProperty('bufferedBarColor', bufferedBarColor,
         defaultValue: null));
     properties.add(EnumProperty<BarCapShape>('barCapShape', barCapShape,
         defaultValue: null));
     properties
         .add(DoubleProperty('thumbRadius', thumbRadius, defaultValue: null));
-    properties
-        .add(ColorProperty('thumbColor', thumbColor, defaultValue: null));
+    properties.add(ColorProperty('thumbColor', thumbColor, defaultValue: null));
     properties.add(
         ColorProperty('thumbGlowColor', thumbGlowColor, defaultValue: null));
     properties.add(
@@ -352,8 +351,8 @@ class ProgressBar extends StatefulWidget {
         defaultValue: null,
       ),
     );
-    properties.add(DiagnosticsProperty<Widget>('thumb', thumb,
-        defaultValue: null));
+    properties
+        .add(DiagnosticsProperty<Widget>('thumb', thumb, defaultValue: null));
     properties.add(EnumProperty<TimeLabelLocation>(
         'timeLabelLocation', timeLabelLocation,
         defaultValue: null));
@@ -521,14 +520,16 @@ class _ProgressBarState extends State<ProgressBar>
       _IncreaseProgressIntent: CallbackAction<_IncreaseProgressIntent>(
         onInvoke: (_) {
           if (!_isInteractive) return null;
-          _performSemanticAction((renderObject) => renderObject.increaseAction());
+          _performSemanticAction(
+              (renderObject) => renderObject.increaseAction());
           return null;
         },
       ),
       _DecreaseProgressIntent: CallbackAction<_DecreaseProgressIntent>(
         onInvoke: (_) {
           if (!_isInteractive) return null;
-          _performSemanticAction((renderObject) => renderObject.decreaseAction());
+          _performSemanticAction(
+              (renderObject) => renderObject.decreaseAction());
           return null;
         },
       ),
@@ -749,7 +750,8 @@ class _ProgressBarState extends State<ProgressBar>
   }
 
   void _scheduleOverlayProgressNotify() {
-    if (_overlayProgressNotifyScheduled || !_overlayPortalController.isShowing) {
+    if (_overlayProgressNotifyScheduled ||
+        !_overlayPortalController.isShowing) {
       return;
     }
     _overlayProgressNotifyScheduled = true;
@@ -1862,8 +1864,7 @@ class _RenderProgressBar extends RenderBox
           rightLabelOrigin: Offset.zero,
         );
       case TimeLabelLocation.right:
-        final barWidth =
-            max(0.0, layoutSize.width - rightSize.width - sideGap);
+        final barWidth = max(0.0, layoutSize.width - rightSize.width - sideGap);
         return _ProgressBarGeometry(
           barOrigin: Offset(0.0, (layoutSize.height - barAreaHeight) / 2),
           barSize: Size(barWidth, barAreaHeight),
@@ -1975,7 +1976,8 @@ class _RenderProgressBar extends RenderBox
     final thumbSize = _resolvedThumbSize(
       thumbChild?.getDryLayout(childConstraints),
     );
-    final leftSize = _leftLabelChild?.getDryLayout(childConstraints) ?? Size.zero;
+    final leftSize =
+        _leftLabelChild?.getDryLayout(childConstraints) ?? Size.zero;
     final rightSize =
         _rightLabelChild?.getDryLayout(childConstraints) ?? Size.zero;
     return _constrainDesiredSize(

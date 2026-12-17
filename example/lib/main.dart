@@ -298,10 +298,7 @@ class _PlaygroundPageState extends State<PlaygroundPage> {
                       ),
                     ),
                     const VerticalDivider(width: 1),
-                    Expanded(
-                      flex: 6,
-                      child: _buildControlsPane(context),
-                    ),
+                    Expanded(flex: 6, child: _buildControlsPane(context)),
                   ],
                 );
               }
@@ -312,9 +309,7 @@ class _PlaygroundPageState extends State<PlaygroundPage> {
                     padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
                     child: _buildPlayerPreviewCard(context),
                   ),
-                  Expanded(
-                    child: _buildControlsPane(context),
-                  ),
+                  Expanded(child: _buildControlsPane(context)),
                 ],
               );
             },
@@ -336,7 +331,8 @@ class _PlaygroundPageState extends State<PlaygroundPage> {
         child: StreamBuilder<DemoPlaybackState>(
           stream: _manager.playbackState,
           builder: (context, playbackSnapshot) {
-            final playback = playbackSnapshot.data ??
+            final playback =
+                playbackSnapshot.data ??
                 const DemoPlaybackState(
                   playing: false,
                   isLoading: true,
@@ -395,12 +391,12 @@ class _PlaygroundPageState extends State<PlaygroundPage> {
                         final statusLabel = isDragging
                             ? 'Seek ${ProgressBar.formatDuration(scrubDuration)}'
                             : playback.isLoading
-                                ? 'Loading...'
-                                : playback.playing
-                                    ? 'Playing'
-                                    : playback.isCompleted
-                                        ? 'Completed'
-                                        : 'Paused';
+                            ? 'Loading...'
+                            : playback.playing
+                            ? 'Playing'
+                            : playback.isCompleted
+                            ? 'Completed'
+                            : 'Paused';
                         return ConstrainedBox(
                           constraints: const BoxConstraints(minWidth: 84),
                           child: Container(
@@ -512,14 +508,14 @@ class _PlaygroundPageState extends State<PlaygroundPage> {
             tooltip: playback.playing
                 ? 'Pause'
                 : playback.isCompleted
-                    ? 'Replay'
-                    : 'Play',
+                ? 'Replay'
+                : 'Play',
             icon: Icon(
               playback.playing
                   ? Icons.pause
                   : playback.isCompleted
-                      ? Icons.replay
-                      : Icons.play_arrow,
+                  ? Icons.replay
+                  : Icons.play_arrow,
             ),
             onPressed: () {
               if (playback.playing) {
@@ -744,7 +740,8 @@ class _PlaygroundPageState extends State<PlaygroundPage> {
   }
 
   Widget _buildLabelsTab(BuildContext context) {
-    final location = _labelLocation ??
+    final location =
+        _labelLocation ??
         (_useProgressBarTheme
             ? TimeLabelLocation.sides
             : TimeLabelLocation.below);
@@ -763,7 +760,8 @@ class _PlaygroundPageState extends State<PlaygroundPage> {
                 for (final item in TimeLabelLocation.values)
                   ChoiceChip(
                     label: Text(_formatLocationName(item)),
-                    selected: _labelLocation == item ||
+                    selected:
+                        _labelLocation == item ||
                         (_labelLocation == null && location == item),
                     onSelected: (_) => _mutate(() => _labelLocation = item),
                   ),
@@ -778,10 +776,7 @@ class _PlaygroundPageState extends State<PlaygroundPage> {
             SegmentedButton<_LabelMode>(
               segments: [
                 for (final mode in _LabelMode.values)
-                  ButtonSegment(
-                    value: mode,
-                    label: Text(mode.label),
-                  ),
+                  ButtonSegment(value: mode, label: Text(mode.label)),
               ],
               selected: {_labelMode},
               onSelectionChanged: labelsVisible
@@ -793,14 +788,12 @@ class _PlaygroundPageState extends State<PlaygroundPage> {
               switch (_labelMode) {
                 _LabelMode.defaultLabels =>
                   'Uses built-in string-deduplicated Text labels.',
-                _LabelMode.remainingTime =>
-                  'Uses rightTimeLabelBuilder + ProgressBar.formatDuration(details.remaining).',
-                _LabelMode.customFormat =>
-                  'Uses left/rightTimeLabelBuilder with two-tone zero-padded Text.rich.',
+                _LabelMode.remainingTime => 'Uses rightTimeLabelBuilder + ProgressBar.formatDuration(details.remaining).',
+                _LabelMode.customFormat => 'Uses left/rightTimeLabelBuilder with two-tone zero-padded Text.rich.',
               },
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
           ],
         ),
@@ -852,10 +845,7 @@ class _PlaygroundPageState extends State<PlaygroundPage> {
             SegmentedButton<_ValueIndicatorContent>(
               segments: [
                 for (final content in _ValueIndicatorContent.values)
-                  ButtonSegment(
-                    value: content,
-                    label: Text(content.label),
-                  ),
+                  ButtonSegment(value: content, label: Text(content.label)),
               ],
               selected: {_indicatorContent},
               onSelectionChanged: (selection) {
@@ -868,8 +858,8 @@ class _PlaygroundPageState extends State<PlaygroundPage> {
               trailing: !indicatorEnabled
                   ? 'Select content above'
                   : _indicatorShowMode == null
-                      ? 'Auto (On Drag)'
-                      : null,
+                  ? 'Auto (On Drag)'
+                  : null,
             ),
             const SizedBox(height: 8),
             SegmentedButton<ValueIndicatorShowMode>(
@@ -887,9 +877,7 @@ class _PlaygroundPageState extends State<PlaygroundPage> {
                   label: Text('Always'),
                 ),
               ],
-              selected: {
-                _indicatorShowMode ?? ValueIndicatorShowMode.onDrag,
-              },
+              selected: {_indicatorShowMode ?? ValueIndicatorShowMode.onDrag},
               onSelectionChanged: indicatorEnabled
                   ? (selection) {
                       _mutate(() => _indicatorShowMode = selection.first);
@@ -900,8 +888,8 @@ class _PlaygroundPageState extends State<PlaygroundPage> {
             Text(
               'On Active shows while dragging, hovering with a mouse, or focusing with keyboard.',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
           ],
         ),
@@ -1041,61 +1029,52 @@ class _PlaygroundPageState extends State<PlaygroundPage> {
     return switch (_thumbPreset) {
       _ThumbPreset.defaultCircle => null,
       _ThumbPreset.borderedCircle => const DecoratedBox(
-          decoration: BoxDecoration(
-            color: Colors.red,
-            shape: BoxShape.circle,
-            border: Border.fromBorderSide(
-              BorderSide(color: Colors.green, width: 3),
-            ),
+        decoration: BoxDecoration(
+          color: Colors.red,
+          shape: BoxShape.circle,
+          border: Border.fromBorderSide(
+            BorderSide(color: Colors.green, width: 3),
           ),
-          child: SizedBox(width: 24, height: 24),
         ),
+        child: SizedBox(width: 24, height: 24),
+      ),
       _ThumbPreset.verticalPlayhead => SizedBox(
-          width: 12,
-          height: 36,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Container(
-                width: 8,
-                height: 8,
-                decoration: const BoxDecoration(
-                  color: Colors.blue,
-                  shape: BoxShape.circle,
-                ),
+        width: 12,
+        height: 36,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Container(
+              width: 8,
+              height: 8,
+              decoration: const BoxDecoration(
+                color: Colors.blue,
+                shape: BoxShape.circle,
               ),
-              Expanded(
-                child: Container(
-                  width: 3,
-                  color: Colors.blue,
-                ),
-              ),
-              Container(
-                width: 8,
-                height: 8,
-                decoration: const BoxDecoration(
-                  color: Colors.blue,
-                  shape: BoxShape.circle,
-                ),
-              ),
-            ],
-          ),
-        ),
-      _ThumbPreset.iconBadge => const DecoratedBox(
-          decoration: BoxDecoration(
-            color: Colors.deepPurple,
-            shape: BoxShape.circle,
-          ),
-          child: SizedBox(
-            width: 28,
-            height: 28,
-            child: Icon(
-              Icons.music_note,
-              color: Colors.white,
-              size: 16,
             ),
-          ),
+            Expanded(child: Container(width: 3, color: Colors.blue)),
+            Container(
+              width: 8,
+              height: 8,
+              decoration: const BoxDecoration(
+                color: Colors.blue,
+                shape: BoxShape.circle,
+              ),
+            ),
+          ],
         ),
+      ),
+      _ThumbPreset.iconBadge => const DecoratedBox(
+        decoration: BoxDecoration(
+          color: Colors.deepPurple,
+          shape: BoxShape.circle,
+        ),
+        child: SizedBox(
+          width: 28,
+          height: 28,
+          child: Icon(Icons.music_note, color: Colors.white, size: 16),
+        ),
+      ),
     };
   }
 
@@ -1186,9 +1165,9 @@ class _PlaygroundPageState extends State<PlaygroundPage> {
           child: Text(
             label,
             style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: colorScheme.onInverseSurface,
-                  fontWeight: FontWeight.w600,
-                ),
+              color: colorScheme.onInverseSurface,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
       );
@@ -1258,10 +1237,7 @@ class _PlaygroundPageState extends State<PlaygroundPage> {
 }
 
 class _SectionCard extends StatelessWidget {
-  const _SectionCard({
-    required this.title,
-    required this.children,
-  });
+  const _SectionCard({required this.title, required this.children});
 
   final String title;
   final List<Widget> children;
@@ -1276,9 +1252,8 @@ class _SectionCard extends StatelessWidget {
           children: [
             Text(
               title,
-              style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
+              style: Theme.of(context).textTheme.titleSmall
+                  ?.copyWith(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 12),
             ...children,
@@ -1290,10 +1265,7 @@ class _SectionCard extends StatelessWidget {
 }
 
 class _SettingRowLabel extends StatelessWidget {
-  const _SettingRowLabel({
-    required this.label,
-    this.trailing,
-  });
+  const _SettingRowLabel({required this.label, this.trailing});
 
   final String label;
   final String? trailing;
@@ -1304,9 +1276,7 @@ class _SettingRowLabel extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     return Row(
       children: [
-        Expanded(
-          child: Text(label, style: textTheme.bodyMedium),
-        ),
+        Expanded(child: Text(label, style: textTheme.bodyMedium)),
         if (trailing != null)
           Text(
             trailing!,
@@ -1400,11 +1370,7 @@ class _NullableSliderRow extends StatelessWidget {
                 onTap: onReset,
                 child: Padding(
                   padding: const EdgeInsets.all(4),
-                  child: Icon(
-                    Icons.undo,
-                    size: 16,
-                    color: colorScheme.primary,
-                  ),
+                  child: Icon(Icons.undo, size: 16, color: colorScheme.primary),
                 ),
               ),
             ],

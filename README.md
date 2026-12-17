@@ -60,7 +60,7 @@ You can check out the GitHub repo for the full [example](https://github.com/sura
 
 You'll probably want to add other buttons like start and pause, but these are not included with this package. They aren't hard to build, though, and you can find an example in the GitHub repo.
 
-![](https://github.com/suragch/audio_video_progress_bar/blob/master/supplemental/progress_bar_demo_with_buttons.gif)
+![](./supplemental/progress_bar_demo_with_buttons.gif)
 
 Thanks to the [just_audio code example](https://github.com/ryanheise/just_audio/blob/master/just_audio/example/lib/main.dart) for help with the buttons.
 
@@ -282,6 +282,6 @@ ProgressBar(
 
 ## Notes
 
-If your interested in how this widget was made, check out the article [Creating a Flutter widget from scratch](https://suragch.medium.com/creating-a-flutter-widget-from-scratch-a9c01c47c630).
+If you're interested in how this widget was made, check out the article [Creating a Flutter widget from scratch](https://suragch.medium.com/creating-a-flutter-widget-from-scratch-a9c01c47c630).
 
 Please [open an issue](https://github.com/suragch/audio_video_progress_bar/issues) if you find any bugs.

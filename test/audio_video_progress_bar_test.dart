@@ -1191,8 +1191,8 @@ void main() {
       expect(styledDescription, contains('rightTimeLabelBuilder'));
       expect(styledDescription, contains('valueIndicatorBuilder'));
       expect(styledDescription, contains('valueIndicatorShowMode: onActive'));
-      expect(
-          styledDescription, contains('valueIndicatorOffset: Offset(0.0, -12.0)'));
+      expect(styledDescription,
+          contains('valueIndicatorOffset: Offset(0.0, -12.0)'));
 
       const theme = ProgressBarTheme(
         data: ProgressBarThemeData(
@@ -1212,8 +1212,8 @@ void main() {
       expect(themeDescription, contains('barHeight: 7.0'));
       expect(themeDescription, contains('barCapShape: round'));
       expect(themeDescription, contains('valueIndicatorShowMode: always'));
-      expect(
-          themeDescription, contains('valueIndicatorOffset: Offset(0.0, -16.0)'));
+      expect(themeDescription,
+          contains('valueIndicatorOffset: Offset(0.0, -16.0)'));
       expect(themeDescription, isNot(contains('thumbRadius')));
 
       final focusNode = FocusNode();
@@ -1236,7 +1236,8 @@ void main() {
   });
 
   group('thumb glow animation, hover, and focus', () {
-    testWidgets('animates glow radius and opacity when opening and closing on drag',
+    testWidgets(
+        'animates glow radius and opacity when opening and closing on drag',
         (WidgetTester tester) async {
       const thumbColor = Color(0xFF0000FF);
       const glowColor = Color(0x800000FF);
@@ -1453,7 +1454,8 @@ void main() {
       );
     });
 
-    testWidgets('focus opens glow at full opacity and supports arrow key seeking',
+    testWidgets(
+        'focus opens glow at full opacity and supports arrow key seeking',
         (WidgetTester tester) async {
       const thumbColor = Color(0xFF0000FF);
       const glowColor = Color(0x800000FF);
@@ -1573,7 +1575,8 @@ void main() {
   });
 
   group('Custom thumb widget', () {
-    testWidgets('default thumb: null paints circle with no thumb child RenderBox',
+    testWidgets(
+        'default thumb: null paints circle with no thumb child RenderBox',
         (WidgetTester tester) async {
       await tester.pumpWidget(
         Center(
@@ -1587,7 +1590,8 @@ void main() {
       );
 
       final renderBar = tester.renderObject<RenderBox>(
-        find.bySubtype<SlottedMultiChildRenderObjectWidget<Object, RenderBox>>(),
+        find.bySubtype<
+            SlottedMultiChildRenderObjectWidget<Object, RenderBox>>(),
       );
       final children = <RenderObject>[];
       renderBar.visitChildren(children.add);
@@ -1602,8 +1606,7 @@ void main() {
       );
     });
 
-    testWidgets(
-        'asymmetric thumb sizes widget height and ignores thumbRadius',
+    testWidgets('asymmetric thumb sizes widget height and ignores thumbRadius',
         (WidgetTester tester) async {
       await tester.pumpWidget(
         const ProgressBarTheme(
@@ -1879,7 +1882,8 @@ void main() {
   });
 
   group('TimeLabelLocation.left/right, builders, and formatDuration', () {
-    test('ProgressBar.formatDuration handles zero, minutes, hours, and negatives',
+    test(
+        'ProgressBar.formatDuration handles zero, minutes, hours, and negatives',
         () {
       expect(ProgressBar.formatDuration(Duration.zero), '0:00');
       expect(
@@ -1988,7 +1992,8 @@ void main() {
               leftTimeLabelBuilder: (context, details) {
                 leftCalls++;
                 expect(details.text, '0:03 / 3:13');
-                expect(details.remaining, const Duration(minutes: 3, seconds: 10));
+                expect(
+                    details.remaining, const Duration(minutes: 3, seconds: 10));
                 expect(details.location, TimeLabelLocation.left);
                 return Text('L:${details.text}');
               },
@@ -2076,8 +2081,8 @@ void main() {
                   focusNode: focusNode,
                   onSeek: (d) => setState(() => currentProgress = d),
                   timeLabelLocation: TimeLabelLocation.below,
-                  leftTimeLabelBuilder: (context, details) =>
-                      Text('total:${ProgressBar.formatDuration(details.total)}'),
+                  leftTimeLabelBuilder: (context, details) => Text(
+                      'total:${ProgressBar.formatDuration(details.total)}'),
                   rightTimeLabelBuilder: (context, details) => Text(
                     'rem:-${ProgressBar.formatDuration(details.remaining)} '
                     'prog:${ProgressBar.formatDuration(details.progress)}',
@@ -2116,7 +2121,8 @@ void main() {
             initialEntries: <OverlayEntry>[
               OverlayEntry(
                 builder: (context) => DefaultTextStyle(
-                  style: const TextStyle(fontSize: 12.0, color: Color(0xFF000000)),
+                  style:
+                      const TextStyle(fontSize: 12.0, color: Color(0xFF000000)),
                   child: ProgressBarTheme(
                     data: const ProgressBarThemeData(
                       timeLabelTextStyle: TextStyle(
@@ -2408,7 +2414,8 @@ void main() {
                   thumbRadius: 10.0,
                   timeLabelLocation: TimeLabelLocation.none,
                   thumb: custom
-                      ? const SizedBox(key: customThumbKey, width: 12, height: 50)
+                      ? const SizedBox(
+                          key: customThumbKey, width: 12, height: 50)
                       : null,
                   valueIndicatorShowMode: ValueIndicatorShowMode.always,
                   valueIndicatorOffset:
@@ -2753,7 +2760,8 @@ void main() {
       expect(capturedLocation, TimeLabelLocation.right);
     });
 
-    test('TimeLabelDetails, ValueIndicatorDetails, and ThumbDragDetails equality and toString',
+    test(
+        'TimeLabelDetails, ValueIndicatorDetails, and ThumbDragDetails equality and toString',
         () {
       const t1 = TimeLabelDetails(
         progress: Duration(seconds: 10),

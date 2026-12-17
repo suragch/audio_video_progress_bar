@@ -64,14 +64,14 @@ class AudioPlayerManager {
       _player = player;
       final audioDurationStream =
           Rx.combineLatest2<Duration, PlaybackEvent, DurationState>(
-        player.positionStream,
-        player.playbackEventStream,
-        (position, playbackEvent) => DurationState(
-          progress: position,
-          buffered: playbackEvent.bufferedPosition,
-          total: playbackEvent.duration,
-        ),
-      );
+            player.positionStream,
+            player.playbackEventStream,
+            (position, playbackEvent) => DurationState(
+              progress: position,
+              buffered: playbackEvent.bufferedPosition,
+              total: playbackEvent.duration,
+            ),
+          );
       _durationSub = audioDurationStream.listen((state) {
         if (_disposed || _isSimulated) return;
         _currentProgress = state.progress;
@@ -84,7 +84,8 @@ class AudioPlayerManager {
         _playbackSubject.add(
           DemoPlaybackState(
             playing: state.playing,
-            isLoading: processing == ProcessingState.loading ||
+            isLoading:
+                processing == ProcessingState.loading ||
                 processing == ProcessingState.buffering,
             isCompleted: processing == ProcessingState.completed,
             isSimulated: false,
@@ -165,22 +166,19 @@ class AudioPlayerManager {
       }
       _simulatedPlaying = true;
       _simulationTimer?.cancel();
-      _simulationTimer = Timer.periodic(
-        const Duration(milliseconds: 200),
-        (_) {
-          if (_disposed || !_simulatedPlaying) return;
-          final next = _simulatedProgress + const Duration(milliseconds: 200);
-          if (next >= _simulatedTotal) {
-            _simulatedProgress = _simulatedTotal;
-            _simulatedPlaying = false;
-            _simulationTimer?.cancel();
-          } else {
-            _simulatedProgress = next;
-          }
-          _currentProgress = _simulatedProgress;
-          _emitSimulatedState();
-        },
-      );
+      _simulationTimer = Timer.periodic(const Duration(milliseconds: 200), (_) {
+        if (_disposed || !_simulatedPlaying) return;
+        final next = _simulatedProgress + const Duration(milliseconds: 200);
+        if (next >= _simulatedTotal) {
+          _simulatedProgress = _simulatedTotal;
+          _simulatedPlaying = false;
+          _simulationTimer?.cancel();
+        } else {
+          _simulatedProgress = next;
+        }
+        _currentProgress = _simulatedProgress;
+        _emitSimulatedState();
+      });
       _emitSimulatedState();
       return;
     }

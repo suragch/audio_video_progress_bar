@@ -1,0 +1,15 @@
+# Exclude internal design docs from the published package
+doc/designs/
+
+# Keep standard gitignore exclusions (since .pubignore overrides .gitignore)
+.DS_Store
+*.iml
+.idea/
+.dart_tool/
+.packages
+.pub/
+build/
+**/doc/api/
+pubspec.lock
+.fvm/
+.vscode/
